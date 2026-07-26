@@ -1,0 +1,50 @@
+.toolbar{
+display:flex;
+justify-content:space-between;
+align-items:center;
+margin-bottom:25px;
+}
+
+.search-box{
+display:flex;
+align-items:center;
+background:white;
+padding:12px 18px;
+border-radius:12px;
+width:350px;
+box-shadow:0 10px 20px rgba(0,0,0,.05);
+}
+
+.search-box input{
+border:none;
+outline:none;
+margin-left:10px;
+width:100%;
+}
+
+.toolbar-right{
+display:flex;
+gap:15px;
+}
+
+.filter-btn,
+.add-btn{
+padding:12px 20px;
+border:none;
+border-radius:12px;
+cursor:pointer;
+display:flex;
+align-items:center;
+gap:8px;
+font-size:15px;
+}
+
+.filter-btn{
+background:#EFF6FF;
+color:#2563EB;
+}
+
+.add-btn{
+background:#3B82F6;
+color:white;
+}

@@ -1,0 +1,67 @@
+.events-card{
+
+background:white;
+
+padding:30px;
+
+border-radius:20px;
+
+box-shadow:0 10px 25px rgba(0,0,0,.05);
+
+margin-top:30px;
+
+}
+
+.events-card h2{
+
+margin-bottom:20px;
+
+color:#1F2937;
+
+}
+
+.event-item{
+
+display:flex;
+
+align-items:center;
+
+gap:15px;
+
+padding:15px 0;
+
+border-bottom:1px solid #EEF2FF;
+
+}
+
+.event-item:last-child{
+
+border-bottom:none;
+
+}
+
+.event-dot{
+
+width:14px;
+
+height:14px;
+
+border-radius:50%;
+
+}
+
+.event-info h4{
+
+margin-bottom:4px;
+
+color:#1F2937;
+
+}
+
+.event-info p{
+
+font-size:14px;
+
+color:#6B7280;
+
+}

@@ -1,0 +1,21 @@
+.performance-chart{
+
+background:white;
+
+padding:30px;
+
+border-radius:20px;
+
+box-shadow:0 10px 25px rgba(0,0,0,.05);
+
+}
+
+.performance-chart h2{
+
+margin-bottom:25px;
+
+color:#1F2937;
+
+font-size:24px;
+
+}

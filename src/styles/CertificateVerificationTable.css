@@ -1,0 +1,51 @@
+.verification-table{
+    background:#fff;
+    padding:25px;
+    border-radius:20px;
+    box-shadow:0 10px 25px rgba(0,0,0,.08);
+}
+
+.verification-table table{
+    width:100%;
+    border-collapse:collapse;
+}
+
+.verification-table th{
+    background:#EFF6FF;
+    padding:15px;
+    text-align:left;
+}
+
+.verification-table td{
+    padding:15px;
+    border-bottom:1px solid #E5E7EB;
+}
+
+.preview-btn{
+    background:#3B82F6;
+    color:#fff;
+    border:none;
+    padding:8px 14px;
+    border-radius:8px;
+    margin-right:8px;
+    cursor:pointer;
+}
+
+.verify-btn{
+    background:#10B981;
+    color:#fff;
+    border:none;
+    padding:8px 14px;
+    border-radius:8px;
+    margin-right:8px;
+    cursor:pointer;
+}
+
+.reject-btn{
+    background:#EF4444;
+    color:#fff;
+    border:none;
+    padding:8px 14px;
+    border-radius:8px;
+    cursor:pointer;
+}

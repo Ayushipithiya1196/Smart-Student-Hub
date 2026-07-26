@@ -1,0 +1,19 @@
+.certificate-header{
+    margin-bottom:25px;
+}
+
+.certificate-header h1{
+    font-size:34px;
+    color:#1F2937;
+}
+
+.certificate-header p{
+    color:#6B7280;
+    margin-top:8px;
+}
+
+.certificate-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(320px,1fr));
+    gap:25px;
+}

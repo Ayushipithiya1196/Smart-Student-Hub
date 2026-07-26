@@ -1,0 +1,55 @@
+.resume-card{
+    background:#fff;
+    padding:30px;
+    border-radius:20px;
+    box-shadow:0 10px 25px rgba(0,0,0,.08);
+}
+
+.resume-card h2{
+    color:#1F2937;
+    margin-bottom:15px;
+}
+
+.resume-card p{
+    color:#6B7280;
+    line-height:1.6;
+    margin-bottom:25px;
+}
+
+.resume-buttons{
+    display:flex;
+    flex-direction:column;
+    gap:15px;
+}
+
+.upload-btn,
+.download-btn{
+    padding:14px;
+    border:none;
+    border-radius:12px;
+    font-size:15px;
+    cursor:pointer;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    gap:10px;
+    transition:.3s;
+}
+
+.upload-btn{
+    background:#3B82F6;
+    color:white;
+}
+
+.upload-btn:hover{
+    background:#2563EB;
+}
+
+.download-btn{
+    background:#EFF6FF;
+    color:#2563EB;
+}
+
+.download-btn:hover{
+    background:#DBEAFE;
+}

@@ -1,0 +1,62 @@
+.gallery-card{
+    background:#fff;
+    padding:25px;
+    border-radius:20px;
+    box-shadow:0 10px 25px rgba(0,0,0,.08);
+}
+
+.gallery-card h2{
+    margin-bottom:25px;
+    color:#1F2937;
+}
+
+.certificate-item{
+    border:1px solid #E5E7EB;
+    border-radius:15px;
+    padding:18px;
+    margin-bottom:18px;
+    transition:.3s;
+}
+
+.certificate-item:hover{
+    border-color:#3B82F6;
+    transform:translateY(-3px);
+}
+
+.certificate-info h3{
+    margin-bottom:6px;
+    color:#2563EB;
+}
+
+.certificate-info p{
+    color:#6B7280;
+}
+
+.certificate-info span{
+    color:#9CA3AF;
+    font-size:13px;
+}
+
+.certificate-buttons{
+    display:flex;
+    gap:12px;
+    margin-top:15px;
+}
+
+.certificate-buttons button{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    border:none;
+    background:#EFF6FF;
+    color:#2563EB;
+    padding:10px 15px;
+    border-radius:10px;
+    cursor:pointer;
+    transition:.3s;
+}
+
+.certificate-buttons button:hover{
+    background:#3B82F6;
+    color:#fff;
+}

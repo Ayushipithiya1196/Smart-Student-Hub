@@ -1,0 +1,20 @@
+
+.page-title{
+    font-size:32px;
+    font-weight:700;
+    color:#1F2937;
+    margin-bottom:30px;
+}
+
+.profile-grid{
+    display:grid;
+    grid-template-columns:320px 1fr;
+    gap:30px;
+}
+
+.left-column,
+.right-column{
+    display:flex;
+    flex-direction:column;
+    gap:25px;
+}

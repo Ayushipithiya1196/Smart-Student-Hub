@@ -1,0 +1,42 @@
+.student-table{
+
+background:#fff;
+padding:25px;
+border-radius:20px;
+box-shadow:0 10px 25px rgba(0,0,0,.08);
+
+}
+
+.student-table table{
+
+width:100%;
+border-collapse:collapse;
+
+}
+
+.student-table th{
+
+text-align:left;
+padding:15px;
+background:#EFF6FF;
+color:#1F2937;
+
+}
+
+.student-table td{
+
+padding:15px;
+border-bottom:1px solid #E5E7EB;
+
+}
+
+.view-btn{
+
+background:#3B82F6;
+color:white;
+border:none;
+padding:10px 16px;
+border-radius:8px;
+cursor:pointer;
+
+}

@@ -1,0 +1,35 @@
+.social-card{
+    background:#fff;
+    padding:25px;
+    border-radius:20px;
+    box-shadow:0 10px 25px rgba(0,0,0,.08);
+}
+
+.social-card h2{
+    margin-bottom:25px;
+    color:#1F2937;
+}
+
+.social-card a{
+    display:flex;
+    align-items:center;
+    gap:15px;
+    padding:16px;
+    margin-bottom:15px;
+    border-radius:15px;
+    background:#F8FAFF;
+    text-decoration:none;
+    color:#374151;
+    transition:.3s;
+    font-weight:600;
+}
+
+.social-card a:hover{
+    background:#3B82F6;
+    color:#fff;
+    transform:translateX(5px);
+}
+
+.social-card svg{
+    font-size:24px;
+}

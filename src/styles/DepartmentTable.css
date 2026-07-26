@@ -1,0 +1,58 @@
+.management-table{
+    background:#fff;
+    padding:25px;
+    border-radius:20px;
+    box-shadow:0 10px 25px rgba(0,0,0,.08);
+}
+
+.management-table table{
+    width:100%;
+    border-collapse:collapse;
+}
+
+.management-table th{
+    background:#EFF6FF;
+    padding:15px;
+    text-align:left;
+}
+
+.management-table td{
+    padding:15px;
+    border-bottom:1px solid #E5E7EB;
+}
+
+.status{
+    padding:6px 12px;
+    border-radius:20px;
+    font-size:13px;
+    font-weight:600;
+}
+
+.status.active{
+    background:#DCFCE7;
+    color:#166534;
+}
+
+.status.inactive{
+    background:#FEE2E2;
+    color:#991B1B;
+}
+
+.edit-btn,
+.delete-btn{
+    border:none;
+    padding:10px;
+    border-radius:8px;
+    cursor:pointer;
+    margin-right:8px;
+}
+
+.edit-btn{
+    background:#DBEAFE;
+    color:#2563EB;
+}
+
+.delete-btn{
+    background:#FEE2E2;
+    color:#DC2626;
+}

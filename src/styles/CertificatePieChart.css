@@ -1,0 +1,19 @@
+.pie-card{
+
+background:white;
+
+padding:30px;
+
+border-radius:20px;
+
+box-shadow:0 10px 25px rgba(0,0,0,.05);
+
+}
+
+.pie-card h2{
+
+margin-bottom:20px;
+
+color:#1F2937;
+
+}
