@@ -1,0 +1,63 @@
+.college-header{
+margin-bottom:30px;
+}
+
+.college-header h1{
+font-size:34px;
+color:#1F2937;
+}
+
+.college-header p{
+margin-top:8px;
+color:#6B7280;
+}
+
+.college-card{
+background:#fff;
+padding:25px;
+margin-bottom:25px;
+border-radius:20px;
+box-shadow:0 10px 25px rgba(0,0,0,.08);
+}
+
+.college-card h2{
+margin-bottom:20px;
+color:#111827;
+}
+
+.college-grid{
+display:grid;
+grid-template-columns:repeat(2,1fr);
+gap:20px;
+}
+
+.college-card label{
+display:block;
+margin-bottom:8px;
+font-weight:600;
+}
+
+.college-card input,
+.college-card select,
+.college-card textarea{
+width:100%;
+padding:12px;
+border:1px solid #D1D5DB;
+border-radius:10px;
+margin-bottom:15px;
+font-size:15px;
+}
+
+.save-btn{
+background:#2563EB;
+color:white;
+padding:14px 28px;
+border:none;
+border-radius:10px;
+font-size:16px;
+cursor:pointer;
+}
+
+.save-btn:hover{
+background:#1D4ED8;
+}

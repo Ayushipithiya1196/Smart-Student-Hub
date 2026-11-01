@@ -1,63 +1,97 @@
-.approval-table{
-
-background:#fff;
-padding:25px;
-border-radius:20px;
-box-shadow:0 10px 25px rgba(0,0,0,.08);
-
+.approval-table {
+  background: #ffffff;
+  padding: 0;
+  border-radius: 16px;
+  border: 1px solid #E2E8F0;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+  overflow: hidden;
 }
 
-.approval-table table{
-
-width:100%;
-border-collapse:collapse;
-
+.approval-table table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
 }
 
-.approval-table th{
-
-padding:15px;
-text-align:left;
-background:#EFF6FF;
-
+.approval-table th {
+  background: #F8FAFC;
+  color: #475569;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 16px 20px;
+  border-bottom: 1px solid #E2E8F0;
 }
 
-.approval-table td{
-
-padding:15px;
-border-bottom:1px solid #E5E7EB;
-
+.approval-table td {
+  padding: 16px 20px;
+  font-size: 14px;
+  color: #334155;
+  border-bottom: 1px solid #F1F5F9;
+  vertical-align: middle;
 }
 
-.pending{
-
-background:#FEF3C7;
-color:#B45309;
-padding:6px 12px;
-border-radius:20px;
-font-size:13px;
-
+.approval-table tr:last-child td {
+  border-bottom: none;
 }
 
-.approve-btn{
-
-background:#10B981;
-color:white;
-border:none;
-padding:8px 14px;
-border-radius:8px;
-margin-right:10px;
-cursor:pointer;
-
+.approval-table tr:hover {
+  background: #F8FAFC;
 }
 
-.reject-btn{
+.pending {
+  background: #FEF3C7;
+  color: #B45309;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  display: inline-flex;
+}
 
-background:#EF4444;
-color:white;
-border:none;
-padding:8px 14px;
-border-radius:8px;
-cursor:pointer;
+.action-buttons {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
 
+.approve-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #DCFCE7;
+  color: #15803D;
+  border: none;
+  padding: 8px 14px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.approve-btn:hover {
+  background: #16A34A;
+  color: #ffffff;
+}
+
+.reject-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #FEE2E2;
+  color: #DC2626;
+  border: none;
+  padding: 8px 14px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.reject-btn:hover {
+  background: #DC2626;
+  color: #ffffff;
 }

@@ -1,96 +1,48 @@
 import React from "react";
 import "../styles/StudentTable.css";
+import { useData } from "../context/DataContext";
+import { useNavigate } from "react-router-dom";
+import { FiEye } from "react-icons/fi";
 
-const students = [
+function StudentTable() {
+  const { users } = useData();
+  const navigate = useNavigate();
 
-{
-id:1,
-name:"Ayushi Pithiya",
-department:"Computer Engineering",
-semester:7
-},
+  const students = users.filter((u) => u.role === "student");
 
-{
-id:2,
-name:"Rahul Patel",
-department:"Information Technology",
-semester:5
-},
-
-{
-id:3,
-name:"Priya Shah",
-department:"Computer Engineering",
-semester:6
-},
-
-{
-id:4,
-name:"Jay Mehta",
-department:"AI & DS",
-semester:7
-}
-
-];
-
-function StudentTable(){
-
-return(
-
-<div className="student-table">
-
-<table>
-
-<thead>
-
-<tr>
-
-<th>Name</th>
-
-<th>Department</th>
-
-<th>Semester</th>
-
-<th>Action</th>
-
-</tr>
-
-</thead>
-
-<tbody>
-
-{students.map(student=>(
-
-<tr key={student.id}>
-
-<td>{student.name}</td>
-
-<td>{student.department}</td>
-
-<td>{student.semester}</td>
-
-<td>
-
-<button className="view-btn">
-
-View Profile
-
-</button>
-
-</td>
-
-</tr>
-
-))}
-
-</tbody>
-
-</table>
-
-</div>
-
-);
-
+  return (
+    <div className="student-table management-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Student Name</th>
+            <th>Student ID</th>
+            <th>Department</th>
+            <th>Year / Semester</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {students.map((student) => (
+            <tr key={student.id || student._id}>
+              <td><strong>{student.fullName || student.name}</strong></td>
+              <td>{student.studentId || "CS2022045"}</td>
+              <td>{student.department || "Computer Science & Engineering"}</td>
+              <td>{student.academicYear || student.semester || "4th Year"}</td>
+              <td>
+                <button
+                  className="view-btn"
+                  onClick={() => navigate("/student-details")}
+                >
+                  <FiEye /> View Profile
+                </button>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
 }
 
 export default StudentTable;

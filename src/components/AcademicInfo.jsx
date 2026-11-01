@@ -1,5 +1,6 @@
 import React from "react";
 import "../styles/AcademicInfo.css";
+import { useAuth } from "../context/AuthContext";
 
 import {
   FiBook,
@@ -11,18 +12,23 @@ import {
 } from "react-icons/fi";
 
 function AcademicInfo() {
+  const { user } = useAuth();
+
+  const department = user?.department || "Computer Science & Engineering";
+  const enrollmentNo = user?.studentId || user?.enrollmentNumber || "CS2022045";
+  const semester = user?.semester || "Semester 7";
+  const course = user?.course || "B.Tech Computer Science";
+
   return (
     <div className="academic-card">
-
       <h2>Academic Information</h2>
 
       <div className="academic-grid">
-
         <div className="academic-item">
           <FiBook className="academic-icon" />
           <div>
             <span>Department</span>
-            <p>Computer Engineering</p>
+            <p>{department}</p>
           </div>
         </div>
 
@@ -30,7 +36,7 @@ function AcademicInfo() {
           <FiHash className="academic-icon" />
           <div>
             <span>Enrollment No.</span>
-            <p>23CE001</p>
+            <p>{enrollmentNo}</p>
           </div>
         </div>
 
@@ -38,7 +44,7 @@ function AcademicInfo() {
           <FiAward className="academic-icon" />
           <div>
             <span>Semester</span>
-            <p>Semester 7</p>
+            <p>{semester}</p>
           </div>
         </div>
 
@@ -53,8 +59,8 @@ function AcademicInfo() {
         <div className="academic-item">
           <FiHome className="academic-icon" />
           <div>
-            <span>College</span>
-            <p>ABC Institute of Technology</p>
+            <span>Program / Course</span>
+            <p>{course}</p>
           </div>
         </div>
 
@@ -65,9 +71,7 @@ function AcademicInfo() {
             <p>2026 - 2027</p>
           </div>
         </div>
-
       </div>
-
     </div>
   );
 }

@@ -1,120 +1,70 @@
 import React from "react";
 import "../styles/ActivityTable.css";
-
+import { useData } from "../context/DataContext";
 import {
   FiEdit,
   FiEye,
   FiTrash2,
 } from "react-icons/fi";
 
-const activities = [
-  {
-    id: 1,
-    title: "React Workshop",
-    category: "Workshop",
-    date: "12 Jul 2026",
-    status: "Approved",
-  },
-  {
-    id: 2,
-    title: "Hackathon",
-    category: "Competition",
-    date: "20 Jun 2026",
-    status: "Pending",
-  },
-  {
-    id: 3,
-    title: "AI Seminar",
-    category: "Seminar",
-    date: "05 Jun 2026",
-    status: "Rejected",
-  },
-  {
-    id: 4,
-    title: "Python Bootcamp",
-    category: "Training",
-    date: "15 May 2026",
-    status: "Approved",
-  },
-];
-
 function ActivityTable() {
+  const { activities, deleteActivity } = useData();
+
   return (
     <div className="table-card">
-
       <table>
-
         <thead>
-
           <tr>
-            <th>Activity</th>
+            <th>Activity Title</th>
             <th>Category</th>
             <th>Date</th>
             <th>Status</th>
             <th>Certificate</th>
             <th>Action</th>
           </tr>
-
         </thead>
-
         <tbody>
-
           {activities.map((activity) => (
-
             <tr key={activity.id}>
-
-              <td>{activity.title}</td>
-
+              <td><strong>{activity.title}</strong></td>
               <td>{activity.category}</td>
-
-              <td>{activity.date}</td>
-
+              <td>{activity.date || activity.submittedDate || "2026-10-10"}</td>
               <td>
-
                 <span
-                  className={`status ${activity.status.toLowerCase()}`}
+                  className={`status ${(activity.status || "Pending").toLowerCase()}`}
                 >
                   {activity.status}
                 </span>
-
               </td>
-
               <td>
-
-                <button className="view-btn">
-
-                  <FiEye />
-
-                  View
-
+                <button
+                  type="button"
+                  className="view-btn"
+                  onClick={() => alert(`Certificate verification document: ${activity.certificateName || "Verified Digital Credential"}`)}
+                >
+                  <FiEye /> View
                 </button>
-
               </td>
-
               <td>
-
-                <button className="icon-btn">
-
-                  <FiEdit />
-
-                </button>
-
-                <button className="icon-btn delete">
-
-                  <FiTrash2 />
-
-                </button>
-
+                <div className="action-buttons">
+                  <button
+                    type="button"
+                    className="icon-btn delete"
+                    title="Delete Activity"
+                    onClick={() => {
+                      if (window.confirm(`Delete activity "${activity.title}"?`)) {
+                        deleteActivity(activity.id);
+                      }
+                    }}
+                  >
+                    <FiTrash2 />
+                  </button>
+                </div>
               </td>
-
             </tr>
-
           ))}
-
         </tbody>
-
       </table>
-
     </div>
   );
 }

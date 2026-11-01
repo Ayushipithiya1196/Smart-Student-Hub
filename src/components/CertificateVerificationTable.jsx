@@ -1,104 +1,118 @@
-import React from "react";
+import React, { useState } from "react";
 import "../styles/CertificateVerificationTable.css";
+import { useData } from "../context/DataContext";
+import { FiEye, FiCheck, FiX } from "react-icons/fi";
 
-const certificates = [
-
-{
-id:1,
-student:"Ayushi Pithiya",
-certificate:"React Workshop",
-organization:"Coursera",
-date:"12 Jul 2026"
-},
-
-{
-id:2,
-student:"Rahul Patel",
-certificate:"AI Bootcamp",
-organization:"Microsoft",
-date:"18 Jul 2026"
-},
-
-{
-id:3,
-student:"Priya Shah",
-certificate:"Python Programming",
-organization:"Udemy",
-date:"20 Jul 2026"
-}
-
+const INITIAL_CERT_QUEUE = [
+  {
+    id: 1,
+    student: "Alex Rivera",
+    studentId: "CS2022045",
+    certificate: "AWS Certified Solutions Architect",
+    organization: "Amazon Web Services (AWS)",
+    date: "2025-01-15",
+    status: "Pending"
+  },
+  {
+    id: 2,
+    student: "Priya Sharma",
+    studentId: "CS2022089",
+    certificate: "Google Summer of Code UI Contributor",
+    organization: "Google Open Source",
+    date: "2024-08-20",
+    status: "Pending"
+  },
+  {
+    id: 3,
+    student: "Rahul Patel",
+    studentId: "IT2023012",
+    certificate: "Smart India Hackathon 2025 Winner",
+    organization: "Ministry of Education & AICTE",
+    date: "2025-02-12",
+    status: "Pending"
+  }
 ];
 
-function CertificateVerificationTable(){
+function CertificateVerificationTable() {
+  const { certificates, showToast } = useData();
 
-return(
+  const [queue, setQueue] = useState(() => {
+    const saved = localStorage.getItem("ssh_cert_queue");
+    if (saved) {
+      try { return JSON.parse(saved); } catch {}
+    }
+    return INITIAL_CERT_QUEUE;
+  });
 
-<div className="verification-table">
+  const handleVerify = (id, certName, studentName) => {
+    const updated = queue.map((c) => c.id === id ? { ...c, status: "Verified" } : c);
+    setQueue(updated);
+    localStorage.setItem("ssh_cert_queue", JSON.stringify(updated));
+    showToast(`Certificate "${certName}" verified for ${studentName}!`, "success");
+  };
 
-<table>
+  const handleReject = (id, certName, studentName) => {
+    const reason = prompt("Enter Rejection Remarks (e.g. Invalid credential link):", "Credential link could not be validated.");
+    if (!reason) return;
+    const updated = queue.map((c) => c.id === id ? { ...c, status: "Rejected" } : c);
+    setQueue(updated);
+    localStorage.setItem("ssh_cert_queue", JSON.stringify(updated));
+    showToast(`Certificate "${certName}" rejected.`, "error");
+  };
 
-<thead>
-
-<tr>
-
-<th>Student</th>
-<th>Certificate</th>
-<th>Organization</th>
-<th>Date</th>
-<th>Action</th>
-
-</tr>
-
-</thead>
-
-<tbody>
-
-{certificates.map((certificate)=>(
-
-<tr key={certificate.id}>
-
-<td>{certificate.student}</td>
-
-<td>{certificate.certificate}</td>
-
-<td>{certificate.organization}</td>
-
-<td>{certificate.date}</td>
-
-<td>
-
-<button className="preview-btn">
-
-Preview
-
-</button>
-
-<button className="verify-btn">
-
-Verify
-
-</button>
-
-<button className="reject-btn">
-
-Reject
-
-</button>
-
-</td>
-
-</tr>
-
-))}
-
-</tbody>
-
-</table>
-
-</div>
-
-);
-
+  return (
+    <div className="verification-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Student</th>
+            <th>Certificate Title</th>
+            <th>Issuing Organization</th>
+            <th>Date</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {queue.map((certificate) => (
+            <tr key={certificate.id}>
+              <td><strong>{certificate.student}</strong></td>
+              <td>{certificate.certificate}</td>
+              <td>{certificate.organization}</td>
+              <td>{certificate.date}</td>
+              <td>
+                <span className={`status ${(certificate.status || "Pending").toLowerCase()}`}>
+                  {certificate.status || "Pending"}
+                </span>
+              </td>
+              <td>
+                <div className="action-buttons">
+                  <button
+                    className="preview-btn"
+                    onClick={() => alert(`Previewing official credential: "${certificate.certificate}" issued by ${certificate.organization} for ${certificate.student}`)}
+                  >
+                    <FiEye /> Preview
+                  </button>
+                  <button
+                    className="verify-btn"
+                    onClick={() => handleVerify(certificate.id, certificate.certificate, certificate.student)}
+                  >
+                    <FiCheck /> Verify
+                  </button>
+                  <button
+                    className="reject-btn"
+                    onClick={() => handleReject(certificate.id, certificate.certificate, certificate.student)}
+                  >
+                    <FiX /> Reject
+                  </button>
+                </div>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
 }
 
 export default CertificateVerificationTable;

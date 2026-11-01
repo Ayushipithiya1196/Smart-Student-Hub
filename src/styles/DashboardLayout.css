@@ -1,27 +1,35 @@
-.layout{
-
-display:flex;
-
-background:#F5F9FF;
-
-min-height:100vh;
-
+.layout {
+  display: flex;
+  background: #F8FAFC;
+  min-height: 100vh;
+  width: 100%;
 }
 
-.main-content{
-
-flex:1;
-
-margin-left:260px;
-
-display:flex;
-
-flex-direction:column;
-
+.main-content {
+  flex: 1;
+  margin-left: 260px;
+  width: calc(100% - 260px);
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
 }
 
-.page-content{
+.page-content {
+  padding: 0 28px 32px 28px;
+  flex: 1;
+  box-sizing: border-box;
+}
 
-padding:30px;
+/* 📱 Mobile Responsive Adjustments (< 768px) */
+@media (max-width: 768px) {
+  .main-content {
+    margin-left: 0 !important;
+    width: 100% !important;
+    padding-bottom: 75px !important;
+  }
 
+  .page-content {
+    padding: 0 16px 24px 16px !important;
+  }
 }
