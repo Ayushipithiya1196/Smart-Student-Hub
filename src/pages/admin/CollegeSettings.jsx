@@ -1,12 +1,14 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import DashboardLayout from "../../layouts/DashboardLayout";
 import "../../styles/collegeSettings.css";
 import { useData } from "../../context/DataContext";
 
 function CollegeSettings() {
-  const { systemSettings, saveSystemSettings } = useData();
+  const { systemSettings, saveSystemSettings, showToast } = useData();
+  const [saving, setSaving] = useState(false);
 
-  const [form, setForm] = useState({
+  const [draft, setDraft] = useState(null);
+  const baseForm = {
     collegeName: systemSettings?.collegeName || "ABC Engineering College",
     university: systemSettings?.university || "Gujarat Technological University",
     email: systemSettings?.email || "info@college.edu",
@@ -14,11 +16,23 @@ function CollegeSettings() {
     website: systemSettings?.website || "www.college.edu",
     academicYear: systemSettings?.academicYear || "2026 - 2027",
     address: systemSettings?.address || "123 College Road, Ahmedabad, Gujarat",
-  });
+  };
+  const form = draft ?? baseForm;
+  const setForm = setDraft;
 
-  const handleSave = (e) => {
+  const handleSave = async (e) => {
     e.preventDefault();
-    saveSystemSettings(form);
+    if (!form.collegeName.trim() || !form.email.trim()) {
+      showToast("College Name and Official Email are required.", "error");
+      return;
+    }
+    setSaving(true);
+    try {
+      await saveSystemSettings(form);
+      setDraft(null);
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -36,6 +50,7 @@ function CollegeSettings() {
               <label>College Name</label>
               <input
                 type="text"
+                required
                 value={form.collegeName}
                 onChange={(e) => setForm({ ...form, collegeName: e.target.value })}
               />
@@ -45,6 +60,7 @@ function CollegeSettings() {
               <label>University</label>
               <input
                 type="text"
+                required
                 value={form.university}
                 onChange={(e) => setForm({ ...form, university: e.target.value })}
               />
@@ -54,6 +70,7 @@ function CollegeSettings() {
               <label>Email</label>
               <input
                 type="email"
+                required
                 value={form.email}
                 onChange={(e) => setForm({ ...form, email: e.target.value })}
               />
@@ -81,6 +98,7 @@ function CollegeSettings() {
               <label>Academic Year</label>
               <input
                 type="text"
+                required
                 value={form.academicYear}
                 onChange={(e) => setForm({ ...form, academicYear: e.target.value })}
               />
@@ -97,8 +115,8 @@ function CollegeSettings() {
           />
         </div>
 
-        <button type="submit" className="save-btn" style={{ cursor: "pointer" }}>
-          Save College Settings
+        <button type="submit" disabled={saving} className="save-btn" style={{ cursor: "pointer", opacity: saving ? 0.7 : 1 }}>
+          {saving ? "Saving..." : "Save College Settings"}
         </button>
       </form>
     </DashboardLayout>

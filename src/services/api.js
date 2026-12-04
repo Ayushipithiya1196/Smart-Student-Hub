@@ -68,6 +68,23 @@ export const api = {
         method: 'PUT',
         body: JSON.stringify(passwords),
       }),
+    getSettings: () => fetchAPI('/auth/settings'),
+    updateSettings: (preferences) =>
+      fetchAPI('/auth/settings', {
+        method: 'PUT',
+        body: JSON.stringify(preferences),
+      }),
+    forgotPassword: (email) =>
+      fetchAPI('/auth/forgot-password', {
+        method: 'POST',
+        body: JSON.stringify({ email }),
+      }),
+    resetPassword: (payload) =>
+      fetchAPI('/auth/reset-password', {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      }),
+    exportMyData: () => fetchAPI('/auth/export-data'),
   },
 
   // Student Dashboard API

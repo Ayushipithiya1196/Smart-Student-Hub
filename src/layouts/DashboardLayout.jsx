@@ -3,7 +3,7 @@ import Navbar from "../components/Navbar";
 import Sidebar from "../components/Sidebar";
 import AIAgentWidget from "../components/AIAgentWidget";
 import { useData } from "../context/DataContext";
-import "../styles/dashboardLayout.css";
+import "../styles/DashboardLayout.css";
 
 const DashboardLayout = ({ children }) => {
   const { toast } = useData();

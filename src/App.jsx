@@ -96,6 +96,7 @@ function App() {
             <Route path="/admin-integrations" element={<ProtectedRoute allowedRoles={["admin"]}><AdminIntegrations /></ProtectedRoute>} />
             <Route path="/college-settings" element={<ProtectedRoute allowedRoles={["admin"]}><CollegeSettings /></ProtectedRoute>} />
             <Route path="/system-settings" element={<ProtectedRoute allowedRoles={["admin"]}><SystemSettings /></ProtectedRoute>} />
+            <Route path="/admin-settings" element={<ProtectedRoute allowedRoles={["admin"]}><SystemSettings /></ProtectedRoute>} />
             <Route path="/admin-reports" element={<ProtectedRoute allowedRoles={["admin"]}><AdminReports /></ProtectedRoute>} />
 
             {/* 404 Fallback */}

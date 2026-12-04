@@ -299,10 +299,37 @@ export const updateSystemSettings = asyncHandler(async (req, res) => {
   if (!settings) {
     settings = await SystemSetting.create({ key: 'default', integrations: DEFAULT_INTEGRATIONS });
   }
-  const fields = ['collegeName', 'university', 'email', 'phone', 'website', 'address', 'academicYear', 'notificationChannels', 'integrations'];
-  fields.forEach(f => {
+
+  const simpleFields = [
+    'collegeName',
+    'university',
+    'email',
+    'phone',
+    'website',
+    'address',
+    'academicYear',
+    'gradingScale',
+    'accreditationBody',
+    'integrations',
+  ];
+  simpleFields.forEach((f) => {
     if (req.body[f] !== undefined) settings[f] = req.body[f];
   });
+
+  if (req.body.notificationChannels) {
+    settings.notificationChannels = {
+      ...(settings.notificationChannels?.toObject?.() || settings.notificationChannels || {}),
+      ...req.body.notificationChannels,
+    };
+  }
+
+  if (req.body.portalPreferences) {
+    settings.portalPreferences = {
+      ...(settings.portalPreferences?.toObject?.() || settings.portalPreferences || {}),
+      ...req.body.portalPreferences,
+    };
+  }
+
   await settings.save();
   res.json({ success: true, message: 'Institutional settings saved', data: settings });
 });

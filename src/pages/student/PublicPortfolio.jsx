@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { api } from "../../services/api";
 import { useData } from "../../context/DataContext";
@@ -10,6 +10,7 @@ function PublicPortfolio() {
   const { users, activities, certificates } = useData();
   const [portfolioData, setPortfolioData] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [isPrivate, setIsPrivate] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -21,8 +22,14 @@ function PublicPortfolio() {
           setLoading(false);
           return;
         }
-      } catch {
-        // Fallback to local context data
+      } catch (err) {
+        if (err?.message?.toLowerCase().includes("private")) {
+          if (active) {
+            setIsPrivate(true);
+            setLoading(false);
+          }
+          return;
+        }
       }
 
       if (active) {
@@ -67,6 +74,19 @@ function PublicPortfolio() {
       active = false;
     };
   }, [studentId, users, activities, certificates]);
+
+  if (isPrivate) {
+    return (
+      <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
+        <div className="max-w-md bg-white p-8 rounded-3xl border border-slate-200 text-center space-y-3 shadow-sm">
+          <ShieldCheck className="w-10 h-10 text-slate-400 mx-auto" />
+          <h2 className="text-lg font-extrabold text-slate-900">Portfolio Set to Private</h2>
+          <p className="text-xs text-slate-500">This student has restricted public access to their digital portfolio in their privacy settings.</p>
+          <Link to="/" className="inline-block px-4 py-2 bg-blue-600 text-white text-xs font-bold rounded-xl">Back to Home</Link>
+        </div>
+      </div>
+    );
+  }
 
   if (loading) {
     return (
@@ -120,7 +140,7 @@ function PublicPortfolio() {
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
           <div className="bg-white p-4 rounded-2xl border border-slate-200">
             <span className="text-[11px] font-semibold text-slate-400 uppercase">CGPA</span>
-            <p className="text-xl font-extrabold text-slate-900 mt-1">{s.cgpa ?? 8.95} / 10</p>
+            <p className="text-xl font-extrabold text-slate-900 mt-1">{s.cgpa === null ? "Hidden" : `${s.cgpa ?? 8.95} / 10`}</p>
           </div>
           <div className="bg-white p-4 rounded-2xl border border-slate-200">
             <span className="text-[11px] font-semibold text-slate-400 uppercase">Verified Credits</span>

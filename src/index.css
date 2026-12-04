@@ -1,12 +1,78 @@
 @import "tailwindcss";
 
-*{
-  margin:0;
-  padding:0;
-  box-sizing:border-box;
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    font-family: Inter, system-ui, -apple-system, sans-serif;
+    background: #f8fafc;
+    color: #0f172a;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
 }
 
-body{
-  font-family: Inter,sans-serif;
-  background:#f8fafc;
+/* Global Dark Theme Support (toggled from Settings) */
+html.ssh-dark body,
+html.ssh-dark .layout,
+html.ssh-dark .main-content {
+  background: #0f172a !important;
+  color: #e2e8f0 !important;
+}
+
+html.ssh-dark .navbar,
+html.ssh-dark .sidebar {
+  background: #1e293b !important;
+  border-color: #334155 !important;
+  color: #e2e8f0 !important;
+}
+
+html.ssh-dark .bg-white,
+html.ssh-dark .settings-card,
+html.ssh-dark .college-card {
+  background-color: #1e293b !important;
+  border-color: #334155 !important;
+  color: #e2e8f0 !important;
+}
+
+html.ssh-dark .bg-slate-50,
+html.ssh-dark .bg-slate-50\/90,
+html.ssh-dark .bg-slate-50\/60 {
+  background-color: #0f172a !important;
+  border-color: #334155 !important;
+}
+
+html.ssh-dark .text-slate-900,
+html.ssh-dark .text-slate-800,
+html.ssh-dark h1,
+html.ssh-dark h2,
+html.ssh-dark h3 {
+  color: #f8fafc !important;
+}
+
+html.ssh-dark .text-slate-700,
+html.ssh-dark .text-slate-600,
+html.ssh-dark .text-slate-500,
+html.ssh-dark p {
+  color: #94a3b8 !important;
+}
+
+html.ssh-dark input,
+html.ssh-dark select,
+html.ssh-dark textarea {
+  background-color: #0f172a !important;
+  border-color: #334155 !important;
+  color: #f1f5f9 !important;
+}
+
+/* Global Compact Mode Support (toggled from Settings) */
+html.ssh-compact .page-content {
+  padding: 0 18px 20px 18px !important;
+}
+
+html.ssh-compact .settings-card,
+html.ssh-compact .college-card {
+  padding: 16px !important;
+  margin-bottom: 16px !important;
 }

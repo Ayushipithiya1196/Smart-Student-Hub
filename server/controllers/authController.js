@@ -1,6 +1,57 @@
+import crypto from 'crypto';
 import User from '../models/User.js';
+import Activity from '../models/Activity.js';
+import Certificate from '../models/Certificate.js';
 import generateToken from '../utils/generateToken.js';
 import asyncHandler from '../utils/asyncHandler.js';
+
+const DEFAULT_PREFERENCES = {
+  notifications: {
+    inApp: true,
+    emailDigest: true,
+    opportunityAlerts: true,
+    approvalAlerts: true,
+  },
+  privacy: {
+    publicPortfolio: true,
+    showCgpaOnPortfolio: true,
+    showAttendanceOnPortfolio: false,
+    allowRecruiterDiscovery: true,
+  },
+  appearance: {
+    theme: 'light',
+    compactMode: false,
+    language: 'en',
+  },
+  facultyPreferences: {
+    autoApproveVerifiedCerts: false,
+    defaultReviewSort: 'newest',
+    requireRemarksOnReject: true,
+  },
+};
+
+const mergePreferences = (existing = {}, incoming = {}) => ({
+  notifications: {
+    ...DEFAULT_PREFERENCES.notifications,
+    ...(existing?.notifications || {}),
+    ...(incoming?.notifications || {}),
+  },
+  privacy: {
+    ...DEFAULT_PREFERENCES.privacy,
+    ...(existing?.privacy || {}),
+    ...(incoming?.privacy || {}),
+  },
+  appearance: {
+    ...DEFAULT_PREFERENCES.appearance,
+    ...(existing?.appearance || {}),
+    ...(incoming?.appearance || {}),
+  },
+  facultyPreferences: {
+    ...DEFAULT_PREFERENCES.facultyPreferences,
+    ...(existing?.facultyPreferences || {}),
+    ...(incoming?.facultyPreferences || {}),
+  },
+});
 
 // @desc    Register a new student account
 // @route   POST /api/v1/auth/register
@@ -31,6 +82,7 @@ export const registerStudent = asyncHandler(async (req, res) => {
     course: course || 'B.Tech Computer Science',
     academicYear: academicYear || '2026 - 2027',
     semester: semester || 'Semester 1',
+    preferences: DEFAULT_PREFERENCES,
   });
 
   if (user) {
@@ -56,6 +108,7 @@ export const registerStudent = asyncHandler(async (req, res) => {
         skills: user.skills,
         socialLinks: user.socialLinks,
         projects: user.projects,
+        preferences: mergePreferences(user.preferences),
         token: generateToken(user._id),
       },
     });
@@ -113,6 +166,7 @@ export const loginUser = asyncHandler(async (req, res) => {
         interests: user.interests,
         socialLinks: user.socialLinks,
         projects: user.projects,
+        preferences: mergePreferences(user.preferences),
         avatar: user.profileImage,
         token: generateToken(user._id),
       },
@@ -191,6 +245,22 @@ export const updateProfile = asyncHandler(async (req, res) => {
 // @access  Private
 export const changePassword = asyncHandler(async (req, res) => {
   const { currentPassword, newPassword } = req.body;
+
+  if (!currentPassword || !newPassword) {
+    res.status(400);
+    throw new Error('Please provide both current password and new password');
+  }
+
+  if (String(newPassword).length < 6) {
+    res.status(400);
+    throw new Error('New password must be at least 6 characters long');
+  }
+
+  if (currentPassword === newPassword) {
+    res.status(400);
+    throw new Error('New password must be different from your current password');
+  }
+
   const user = await User.findById(req.user._id).select('+password');
 
   if (!user || !(await user.matchPassword(currentPassword))) {
@@ -204,5 +274,138 @@ export const changePassword = asyncHandler(async (req, res) => {
   res.json({
     success: true,
     message: 'Password changed successfully',
+  });
+});
+
+// @desc    Get user preferences & settings
+// @route   GET /api/v1/auth/settings
+// @access  Private
+export const getUserSettings = asyncHandler(async (req, res) => {
+  const user = await User.findById(req.user._id);
+  if (!user) {
+    res.status(404);
+    throw new Error('User not found');
+  }
+
+  res.json({
+    success: true,
+    data: mergePreferences(user.preferences),
+  });
+});
+
+// @desc    Update user preferences & settings
+// @route   PUT /api/v1/auth/settings
+// @access  Private
+export const updateUserSettings = asyncHandler(async (req, res) => {
+  const user = await User.findById(req.user._id);
+  if (!user) {
+    res.status(404);
+    throw new Error('User not found');
+  }
+
+  const current = user.preferences ? user.preferences.toObject?.() || user.preferences : {};
+  const nextPreferences = mergePreferences(current, req.body);
+
+  user.preferences = nextPreferences;
+  user.markModified('preferences');
+  await user.save();
+
+  res.json({
+    success: true,
+    message: 'Settings saved successfully',
+    data: nextPreferences,
+  });
+});
+
+// @desc    Request password reset token
+// @route   POST /api/v1/auth/forgot-password
+// @access  Public
+export const forgotPassword = asyncHandler(async (req, res) => {
+  const { email } = req.body;
+  if (!email) {
+    res.status(400);
+    throw new Error('Please provide a valid email address');
+  }
+
+  const user = await User.findOne({ email: email.toLowerCase() });
+  if (!user) {
+    return res.json({
+      success: true,
+      message: 'If an account with that email exists, password recovery instructions have been generated.',
+    });
+  }
+
+  const rawToken = crypto.randomBytes(24).toString('hex');
+  const hashedToken = crypto.createHash('sha256').update(rawToken).digest('hex');
+
+  user.resetPasswordToken = hashedToken;
+  user.resetPasswordExpire = new Date(Date.now() + 30 * 60 * 1000);
+  await user.save({ validateBeforeSave: false });
+
+  res.json({
+    success: true,
+    message: 'Password reset token generated successfully.',
+    ...(process.env.NODE_ENV !== 'production' ? { resetToken: rawToken } : {}),
+  });
+});
+
+// @desc    Reset password with token
+// @route   POST /api/v1/auth/reset-password
+// @access  Public
+export const resetPassword = asyncHandler(async (req, res) => {
+  const { token, email, newPassword } = req.body;
+  if (!newPassword || String(newPassword).length < 6) {
+    res.status(400);
+    throw new Error('New password must be at least 6 characters long');
+  }
+
+  let user = null;
+  if (token) {
+    const hashedToken = crypto.createHash('sha256').update(token).digest('hex');
+    user = await User.findOne({
+      resetPasswordToken: hashedToken,
+      resetPasswordExpire: { $gt: new Date() },
+    }).select('+resetPasswordToken +resetPasswordExpire');
+  } else if (email && process.env.NODE_ENV !== 'production') {
+    user = await User.findOne({ email: email.toLowerCase() });
+  }
+
+  if (!user) {
+    res.status(400);
+    throw new Error('Invalid or expired password reset token');
+  }
+
+  user.password = newPassword;
+  user.resetPasswordToken = null;
+  user.resetPasswordExpire = null;
+  await user.save();
+
+  res.json({
+    success: true,
+    message: 'Password has been reset successfully. You can now log in.',
+  });
+});
+
+// @desc    Export logged-in user personal data & records
+// @route   GET /api/v1/auth/export-data
+// @access  Private
+export const exportMyData = asyncHandler(async (req, res) => {
+  const user = await User.findById(req.user._id).select('-password');
+  if (!user) {
+    res.status(404);
+    throw new Error('User not found');
+  }
+
+  const activities = await Activity.find({ student: user._id }).sort({ createdAt: -1 });
+  const certificates = await Certificate.find({ student: user._id }).sort({ createdAt: -1 });
+
+  res.json({
+    success: true,
+    data: {
+      exportedAt: new Date().toISOString(),
+      account: user,
+      activities,
+      certificates,
+    },
   });
 });

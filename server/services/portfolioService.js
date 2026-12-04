@@ -2,7 +2,7 @@ import Activity from '../models/Activity.js';
 import Certificate from '../models/Certificate.js';
 import User from '../models/User.js';
 
-export const generateStudentPortfolioService = async (identifier) => {
+export const generateStudentPortfolioService = async (identifier, isPublicRequest = false) => {
   let student = null;
   if (typeof identifier === 'string' && identifier.match(/^[0-9a-fA-F]{24}$/)) {
     student = await User.findById(identifier).select('-password');
@@ -18,6 +18,18 @@ export const generateStudentPortfolioService = async (identifier) => {
 
   if (!student) {
     throw new Error('Student record not found');
+  }
+
+  const privacy = student.preferences?.privacy || {
+    publicPortfolio: true,
+    showCgpaOnPortfolio: true,
+    showAttendanceOnPortfolio: false,
+  };
+
+  if (isPublicRequest && privacy.publicPortfolio === false) {
+    const err = new Error('This student has set their public portfolio to private');
+    err.statusCode = 403;
+    throw err;
   }
 
   // Filter ONLY Approved activities for the verified portfolio
@@ -55,12 +67,13 @@ export const generateStudentPortfolioService = async (identifier) => {
       course: student.course || 'B.Tech Computer Science',
       academicYear: student.academicYear || '4th Year (2025)',
       semester: student.semester || '7th',
-      cgpa: student.cgpa ?? 8.85,
-      attendancePercentage: student.attendancePercentage ?? 91,
+      cgpa: !isPublicRequest || privacy.showCgpaOnPortfolio !== false ? (student.cgpa ?? 8.85) : null,
+      attendancePercentage: !isPublicRequest || privacy.showAttendanceOnPortfolio ? (student.attendancePercentage ?? 91) : null,
       profileImage: student.profileImage,
       bio: student.bio,
       socialLinks: student.socialLinks || {},
       projects: student.projects || [],
+      privacy,
     },
     summaryMetrics: {
       totalApprovedRecords: totalApproved,

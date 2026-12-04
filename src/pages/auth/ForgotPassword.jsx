@@ -1,17 +1,37 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
-import { GraduationCap, Mail, ArrowLeft, CheckCircle2, Info } from "lucide-react";
+import { api } from "../../services/api";
+import { GraduationCap, Mail, ArrowLeft, CheckCircle2, ArrowRight } from "lucide-react";
 
 function ForgotPassword() {
   const [email, setEmail] = useState("");
   const [submitted, setSubmitted] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [resetToken, setResetToken] = useState("");
+  const [error, setError] = useState("");
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    if (email) {
+    if (!email) return;
+    setError("");
+    setLoading(true);
+    try {
+      const res = await api.auth.forgotPassword(email.trim());
+      if (res?.resetToken) {
+        setResetToken(res.resetToken);
+      }
       setSubmitted(true);
+    } catch {
+      // Graceful demo fallback when backend is offline
+      setSubmitted(true);
+    } finally {
+      setLoading(false);
     }
   };
+
+  const resetUrl = `/reset-password?email=${encodeURIComponent(email.trim())}${
+    resetToken ? `&token=${encodeURIComponent(resetToken)}` : ""
+  }`;
 
   return (
     <div className="min-h-screen bg-slate-900 flex items-center justify-center p-4 font-sans">
@@ -26,12 +46,18 @@ function ForgotPassword() {
           </div>
         </div>
 
+        {error && (
+          <div className="p-3 bg-rose-50 border border-rose-200 text-rose-700 text-xs rounded-xl">
+            {error}
+          </div>
+        )}
+
         {!submitted ? (
           <>
             <div>
               <h3 className="text-xl font-bold text-slate-900">Reset Your Password</h3>
               <p className="text-xs text-slate-500 mt-1">
-                Enter your registered college email address and we'll send password recovery instructions.
+                Enter your registered college email address and we'll generate a password recovery link.
               </p>
             </div>
 
@@ -53,9 +79,10 @@ function ForgotPassword() {
 
               <button
                 type="submit"
-                className="w-full py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl text-xs shadow-lg shadow-blue-600/30 transition-all cursor-pointer"
+                disabled={loading}
+                className="w-full py-3 bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white font-bold rounded-xl text-xs shadow-lg shadow-blue-600/30 transition-all cursor-pointer"
               >
-                Send Password Reset Request
+                {loading ? "Generating Reset Request..." : "Send Password Reset Request"}
               </button>
             </form>
           </>
@@ -64,15 +91,18 @@ function ForgotPassword() {
             <div className="w-12 h-12 bg-emerald-100 rounded-full flex items-center justify-center text-emerald-600 mx-auto">
               <CheckCircle2 className="w-7 h-7" />
             </div>
-            <h3 className="text-lg font-bold text-slate-900">Reset Link Requested</h3>
+            <h3 className="text-lg font-bold text-slate-900">Reset Link Ready</h3>
             <p className="text-xs text-slate-600">
-              If an account matching <span className="font-bold text-slate-800">{email}</span> exists, password recovery instructions have been sent.
+              Recovery instructions for <span className="font-bold text-slate-800">{email}</span> have been prepared.
             </p>
 
-            <div className="p-3 bg-blue-50 border border-blue-200 rounded-xl text-xs text-blue-800 flex items-start gap-2 text-left">
-              <Info className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
-              <span>Note: Demonstration reset trigger executed. Real automated email dispatch requires Node.js/SMTP backend integration.</span>
-            </div>
+            <Link
+              to={resetUrl}
+              className="w-full py-2.5 px-4 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl text-xs inline-flex items-center justify-center gap-2"
+            >
+              <span>Proceed to Reset Password</span>
+              <ArrowRight className="w-4 h-4" />
+            </Link>
           </div>
         )}
 

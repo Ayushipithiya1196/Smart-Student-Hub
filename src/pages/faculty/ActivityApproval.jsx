@@ -1,6 +1,6 @@
 import React from "react";
 import DashboardLayout from "../../layouts/DashboardLayout";
-import "../../styles/activityApproval.css";
+import "../../styles/ActivityApproval.css";
 
 import ActivityApprovalTable from "../../components/ActivityApprovalTable";
 

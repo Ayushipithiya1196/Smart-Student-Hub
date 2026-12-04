@@ -24,6 +24,16 @@ const INITIAL_SETTINGS = {
   website: "www.college.edu",
   address: "123 College Road, Ahmedabad, Gujarat",
   academicYear: "2026 - 2027",
+  gradingScale: "10-Point CGPA",
+  accreditationBody: "NAAC & NIRF",
+  portalPreferences: {
+    allowStudentSelfRegistration: true,
+    requireFacultyCertificateVerification: true,
+    publicPortfolioEnabled: true,
+    maintenanceMode: false,
+    minCreditsForHonors: 20,
+    maxCreditsPerActivity: 10,
+  },
   notificationChannels: { email: true, sms: false, push: true },
   integrations: [
     { id: "int-moodle", name: "Moodle / Campus LMS", type: "LMS", endpointUrl: "https://lms.hei-campus.edu/webservice/rest", apiKeyMasked: "mdl_live_••••••••82a1", status: "Connected", autoSync: true, lastSyncedAt: new Date().toISOString(), recordsSynced: 142 },
@@ -667,14 +677,36 @@ export const DataProvider = ({ children }) => {
 
   // Settings & Integrations
   const saveSystemSettings = async (updated) => {
-    const merged = { ...systemSettings, ...updated };
+    const merged = {
+      ...systemSettings,
+      ...updated,
+      notificationChannels: {
+        ...(systemSettings?.notificationChannels || {}),
+        ...(updated?.notificationChannels || {}),
+      },
+      portalPreferences: {
+        ...(systemSettings?.portalPreferences || {}),
+        ...(updated?.portalPreferences || {}),
+      },
+    };
+    let synced = false;
     if (user?.token) {
       try {
-        await api.admin.updateSettings(merged);
-      } catch {}
+        const res = await api.admin.updateSettings(merged);
+        if (res?.success && res.data) {
+          synced = true;
+          const serverMerged = { ...merged, ...res.data };
+          setSystemSettings(serverMerged);
+          showToast("Institutional settings saved & synced to database!", "success");
+          return { success: true, synced: true, data: serverMerged };
+        }
+      } catch (err) {
+        console.warn("Backend settings save fallback:", err.message);
+      }
     }
     setSystemSettings(merged);
     showToast("Institutional settings saved successfully!", "success");
+    return { success: true, synced, data: merged };
   };
 
   const triggerIntegrationSync = async (integrationId) => {
@@ -738,6 +770,7 @@ export const DataProvider = ({ children }) => {
     localStorage.removeItem("ssh_notifications");
     localStorage.removeItem("ssh_opportunities");
     localStorage.removeItem("ssh_system_settings");
+    localStorage.removeItem("ssh_user_preferences");
     setActivities(INITIAL_ACTIVITIES);
     setCertificates(INITIAL_CERTIFICATES);
     setUsers(INITIAL_USERS);

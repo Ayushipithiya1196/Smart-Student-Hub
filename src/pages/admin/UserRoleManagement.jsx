@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import DashboardLayout from "../../layouts/DashboardLayout";
-import "../../styles/userRoleManagement.css";
+import "../../styles/UserRoleManagement.css";
 import UserRoleToolbar from "../../components/UserRoleToolbar";
 import UserRoleTable from "../../components/UserRoleTable";
 

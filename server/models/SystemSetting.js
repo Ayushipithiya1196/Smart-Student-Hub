@@ -35,6 +35,22 @@ const systemSettingSchema = new mongoose.Schema(
       type: String,
       default: '2026 - 2027',
     },
+    gradingScale: {
+      type: String,
+      default: '10-Point CGPA',
+    },
+    accreditationBody: {
+      type: String,
+      default: 'NAAC & NIRF',
+    },
+    portalPreferences: {
+      allowStudentSelfRegistration: { type: Boolean, default: true },
+      requireFacultyCertificateVerification: { type: Boolean, default: true },
+      publicPortfolioEnabled: { type: Boolean, default: true },
+      maintenanceMode: { type: Boolean, default: false },
+      minCreditsForHonors: { type: Number, default: 20 },
+      maxCreditsPerActivity: { type: Number, default: 10 },
+    },
     notificationChannels: {
       email: { type: Boolean, default: true },
       sms: { type: Boolean, default: false },

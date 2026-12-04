@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import DashboardLayout from "../../layouts/DashboardLayout";
-import "../../styles/studentDetails.css";
+import "../../styles/StudentDetails.css";
 import { useData } from "../../context/DataContext";
 import { api } from "../../services/api";
 import DashboardCard from "../../components/DashboardCard";

@@ -15,7 +15,7 @@ const userSchema = new mongoose.Schema(
       lowercase: true,
       trim: true,
       match: [
-        /^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/,
+        /^\w+([.-]?\w+)*@\w+([.-]?\w+)*(\.\w{2,3})+$/,
         'Please add a valid email address',
       ],
     },
@@ -126,6 +126,40 @@ const userSchema = new mongoose.Schema(
     interests: {
       type: [String],
       default: [],
+    },
+    preferences: {
+      notifications: {
+        inApp: { type: Boolean, default: true },
+        emailDigest: { type: Boolean, default: true },
+        opportunityAlerts: { type: Boolean, default: true },
+        approvalAlerts: { type: Boolean, default: true },
+      },
+      privacy: {
+        publicPortfolio: { type: Boolean, default: true },
+        showCgpaOnPortfolio: { type: Boolean, default: true },
+        showAttendanceOnPortfolio: { type: Boolean, default: false },
+        allowRecruiterDiscovery: { type: Boolean, default: true },
+      },
+      appearance: {
+        theme: { type: String, enum: ['light', 'dark', 'system'], default: 'light' },
+        compactMode: { type: Boolean, default: false },
+        language: { type: String, default: 'en' },
+      },
+      facultyPreferences: {
+        autoApproveVerifiedCerts: { type: Boolean, default: false },
+        defaultReviewSort: { type: String, enum: ['newest', 'oldest', 'credits'], default: 'newest' },
+        requireRemarksOnReject: { type: Boolean, default: true },
+      },
+    },
+    resetPasswordToken: {
+      type: String,
+      default: null,
+      select: false,
+    },
+    resetPasswordExpire: {
+      type: Date,
+      default: null,
+      select: false,
     },
     isActive: {
       type: Boolean,
