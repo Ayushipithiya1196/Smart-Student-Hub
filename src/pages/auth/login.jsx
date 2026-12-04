@@ -1,12 +1,9 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import "./login.css";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 
 import {
-  FaGoogle,
-  FaMicrosoft,
-  FaApple,
   FaEye,
   FaEyeSlash,
 } from "react-icons/fa";
@@ -42,7 +39,7 @@ function Login() {
       } else {
         setError(res?.message || "Invalid credentials. Please enter a valid email & password.");
       }
-    } catch (err) {
+    } catch {
       setLoading(false);
       setError("An unexpected error occurred during login. Please try again.");
     }
@@ -224,24 +221,6 @@ function Login() {
               {loading ? "Signing In..." : "Sign In"}
             </button>
           </form>
-
-          {/* Divider */}
-          <div className="divider">
-            <span>or continue with</span>
-          </div>
-
-          {/* Social Login */}
-          <div className="social-login">
-            <button type="button">
-              <FaGoogle />
-            </button>
-            <button type="button">
-              <FaMicrosoft />
-            </button>
-            <button type="button">
-              <FaApple />
-            </button>
-          </div>
 
           {/* Register */}
           <div className="register-link">

@@ -49,6 +49,18 @@ const normalizeId = (item) => ({
   id: item._id || item.id,
 });
 
+const readFileAsDataUrl = (file) =>
+  new Promise((resolve) => {
+    if (!file) return resolve("");
+    if (file.size > 3.5 * 1024 * 1024) {
+      return resolve(URL.createObjectURL(file));
+    }
+    const reader = new FileReader();
+    reader.onload = () => resolve(typeof reader.result === "string" ? reader.result : "");
+    reader.onerror = () => resolve(URL.createObjectURL(file));
+    reader.readAsDataURL(file);
+  });
+
 export const DataProvider = ({ children }) => {
   const { user } = useAuth();
 
@@ -173,6 +185,7 @@ export const DataProvider = ({ children }) => {
           category: c.activity?.category || "Certification",
           verificationStatus: c.activity?.status === "Approved" ? "Verified" : c.activity?.status || "Pending",
           fileUrl: c.fileUrl,
+          mimeType: c.mimeType,
           fileName: c.originalFileName,
           fileSize: c.fileSize ? `${(c.fileSize / (1024 * 1024)).toFixed(2)} MB` : "1.2 MB",
         }));
@@ -225,7 +238,9 @@ export const DataProvider = ({ children }) => {
   }, [activities]);
 
   useEffect(() => {
-    localStorage.setItem("ssh_certificates", JSON.stringify(certificates));
+    try {
+      localStorage.setItem("ssh_certificates", JSON.stringify(certificates));
+    } catch { /* ignore storage quota errors for large files */ }
   }, [certificates]);
 
   useEffect(() => {
@@ -265,7 +280,8 @@ export const DataProvider = ({ children }) => {
           endDate: activityData.endDate || activityData.date,
           credits: Number(activityData.credits) || 2,
           skills: activityData.skills || [],
-          certificateName: certificateFile ? certificateFile.name : activityData.certificateName || "",
+          certificateUrl: certificateFile ? await readFileAsDataUrl(certificateFile) : activityData.certificateUrl || "",
+      certificateName: certificateFile ? certificateFile.name : activityData.certificateName || "",
         });
         if (res?.success && res.data) {
           createdAct = normalizeId(res.data);
@@ -496,6 +512,7 @@ export const DataProvider = ({ children }) => {
             category: "Certification",
             verificationStatus: "Pending",
             fileUrl: res.data.fileUrl,
+            mimeType: res.data.mimeType || (file ? file.type : ""),
             fileName: res.data.originalFileName,
             fileSize: `${(res.data.fileSize / (1024 * 1024)).toFixed(2)} MB`,
           };
@@ -509,9 +526,12 @@ export const DataProvider = ({ children }) => {
       }
     }
 
+    const localDataUrl = file ? await readFileAsDataUrl(file) : certData.fileUrl || "";
     const newCert = {
       id: `cert-${Date.now()}`,
       ...certData,
+      fileUrl: localDataUrl,
+      mimeType: file ? file.type : certData.mimeType || "",
       fileName: file ? file.name : certData.fileName || "certificate.pdf",
       fileSize: file ? `${(file.size / (1024 * 1024)).toFixed(2)} MB` : certData.fileSize || "1.8 MB",
       verificationStatus: "Self Uploaded",

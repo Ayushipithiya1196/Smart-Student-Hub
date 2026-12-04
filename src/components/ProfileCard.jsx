@@ -1,14 +1,15 @@
-import React, { useState } from "react";
+import { useState, useRef } from "react";
 import "../styles/ProfileCard.css";
 import { useAuth } from "../context/AuthContext";
 import { useData } from "../context/DataContext";
-import { FiEdit } from "react-icons/fi";
+import { FiEdit2, FiCamera } from "react-icons/fi";
 import { FaUserGraduate } from "react-icons/fa";
 
 function ProfileCard() {
   const { user, updateProfile } = useAuth();
   const { activities, certificates, showToast } = useData();
   const [editOpen, setEditOpen] = useState(false);
+  const photoInputRef = useRef(null);
 
   const [form, setForm] = useState({
     fullName: user?.fullName || user?.name || "",
@@ -44,6 +45,23 @@ function ProfileCard() {
     setEditOpen(true);
   };
 
+  const handleAvatarChange = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      showToast("Please select an image file from your gallery.", "error");
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = async () => {
+      if (typeof reader.result === "string") {
+        await updateProfile({ avatar: reader.result, profileImage: reader.result });
+        showToast("Profile photo updated from gallery!", "success");
+      }
+    };
+    reader.readAsDataURL(file);
+  };
+
   const handleSave = async (e) => {
     e.preventDefault();
     await updateProfile({
@@ -67,16 +85,33 @@ function ProfileCard() {
       <div className="profile-card">
         <div className="profile-cover"></div>
 
-        <div className="profile-avatar">
-          {user?.avatar ? (
-            <img
-              src={user.avatar}
-              alt={name}
-              style={{ width: "100%", height: "100%", borderRadius: "50%", objectFit: "cover" }}
-            />
-          ) : (
-            <FaUserGraduate />
-          )}
+        <div className="profile-avatar-wrapper">
+          <div className="profile-avatar">
+            {user?.avatar || user?.profileImage ? (
+              <img
+                src={user.avatar || user.profileImage}
+                alt={name}
+                style={{ width: "100%", height: "100%", borderRadius: "50%", objectFit: "cover" }}
+              />
+            ) : (
+              <FaUserGraduate />
+            )}
+          </div>
+          <button
+            type="button"
+            className="profile-avatar-upload"
+            title="Choose Photo from Gallery"
+            onClick={() => photoInputRef.current?.click()}
+          >
+            <FiCamera size={15} />
+          </button>
+          <input
+            ref={photoInputRef}
+            type="file"
+            accept="image/*"
+            style={{ display: "none" }}
+            onChange={handleAvatarChange}
+          />
         </div>
 
         <h2>{name}</h2>
@@ -98,9 +133,9 @@ function ProfileCard() {
           </div>
         </div>
 
-        <button className="edit-btn" onClick={handleOpenEdit}>
-          <FiEdit />
-          Edit Profile
+        <button type="button" className="profile-edit-btn" onClick={handleOpenEdit}>
+          <FiEdit2 size={16} />
+          <span>Edit Profile</span>
         </button>
       </div>
 

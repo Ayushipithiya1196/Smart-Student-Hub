@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import "../styles/CertificateVerificationTable.css";
 import { useData } from "../context/DataContext";
 import { useAuth } from "../context/AuthContext";
@@ -113,6 +113,12 @@ function CertificateVerificationTable() {
               <div><strong>File:</strong> {previewCert.certificateName || "Verified Document"}</div>
               <div><strong>Issuer:</strong> {previewCert.organization}</div>
               <div><strong>Description:</strong> {previewCert.description}</div>
+              {previewCert.certificateUrl && previewCert.certificateUrl.startsWith("data:image/") && (
+                <img src={previewCert.certificateUrl} alt={previewCert.title} style={{ width: "100%", maxHeight: "280px", objectFit: "contain", borderRadius: "10px", marginTop: "8px", border: "1px solid #e2e8f0" }} />
+              )}
+              {previewCert.certificateUrl && (previewCert.certificateUrl.startsWith("data:application/pdf") || previewCert.certificateUrl.startsWith("blob:")) && (
+                <iframe src={previewCert.certificateUrl} title={previewCert.title} style={{ width: "100%", height: "280px", borderRadius: "10px", marginTop: "8px", border: "1px solid #e2e8f0" }} />
+              )}
             </div>
           </div>
         </div>
