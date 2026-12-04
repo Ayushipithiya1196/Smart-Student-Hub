@@ -4,20 +4,22 @@ import "../../styles/systemSettings.css";
 import { useData } from "../../context/DataContext";
 
 function SystemSettings() {
-  const { showToast } = useData();
+  const { systemSettings, saveSystemSettings, resetDemoData } = useData();
 
-  const [collegeName, setCollegeName] = useState("ABC Engineering College");
-  const [university, setUniversity] = useState("GTU");
-  const [academicYear, setAcademicYear] = useState("2026 - 2027");
+  const [collegeName, setCollegeName] = useState(systemSettings?.collegeName || "ABC Engineering College");
+  const [university, setUniversity] = useState(systemSettings?.university || "Gujarat Technological University");
+  const [academicYear, setAcademicYear] = useState(systemSettings?.academicYear || "2026 - 2027");
+  const [emailNotif, setEmailNotif] = useState(systemSettings?.notificationChannels?.email ?? true);
+  const [smsNotif, setSmsNotif] = useState(systemSettings?.notificationChannels?.sms ?? false);
+  const [pushNotif, setPushNotif] = useState(systemSettings?.notificationChannels?.push ?? true);
 
   const handleSave = () => {
-    localStorage.setItem("ssh_system_settings", JSON.stringify({
+    saveSystemSettings({
       collegeName,
       university,
-      academicYear
-    }));
-    showToast("System configurations saved successfully!", "success");
-    alert("System Settings saved successfully!");
+      academicYear,
+      notificationChannels: { email: emailNotif, sms: smsNotif, push: pushNotif },
+    });
   };
 
   return (
@@ -32,62 +34,54 @@ function SystemSettings() {
         <div className="settings-grid">
           <div>
             <label>College Name</label>
-            <input
-              type="text"
-              value={collegeName}
-              onChange={(e) => setCollegeName(e.target.value)}
-            />
+            <input type="text" value={collegeName} onChange={(e) => setCollegeName(e.target.value)} />
           </div>
 
           <div>
             <label>University Affiliation</label>
-            <input
-              type="text"
-              value={university}
-              onChange={(e) => setUniversity(e.target.value)}
-            />
+            <input type="text" value={university} onChange={(e) => setUniversity(e.target.value)} />
           </div>
         </div>
       </div>
 
       <div className="settings-card">
         <h2>Academic Year</h2>
-        <input
-          type="text"
-          value={academicYear}
-          onChange={(e) => setAcademicYear(e.target.value)}
-        />
+        <input type="text" value={academicYear} onChange={(e) => setAcademicYear(e.target.value)} />
       </div>
 
       <div className="settings-card">
         <h2>Notification Channels</h2>
         <label>
-          <input type="checkbox" defaultChecked /> Email Notification
+          <input type="checkbox" checked={emailNotif} onChange={(e) => setEmailNotif(e.target.checked)} /> Email Notification
         </label>
         <label>
-          <input type="checkbox" defaultChecked /> SMS Notification
+          <input type="checkbox" checked={smsNotif} onChange={(e) => setSmsNotif(e.target.checked)} /> SMS Notification
         </label>
         <label>
-          <input type="checkbox" defaultChecked /> Push Notification
+          <input type="checkbox" checked={pushNotif} onChange={(e) => setPushNotif(e.target.checked)} /> Push Notification
         </label>
       </div>
 
-      <div className="settings-card">
-        <h2>Theme Preference</h2>
-        <label>
-          <input type="radio" name="theme" defaultChecked /> Light
-        </label>
-        <label>
-          <input type="radio" name="theme" /> Dark
-        </label>
-        <label>
-          <input type="radio" name="theme" /> System
-        </label>
+      <div style={{ display: "flex", gap: "12px", flexWrap: "wrap" }}>
+        <button className="save-btn" onClick={handleSave} style={{ cursor: "pointer" }}>
+          Save Settings
+        </button>
+        <button
+          type="button"
+          onClick={resetDemoData}
+          style={{
+            padding: "12px 20px",
+            borderRadius: "10px",
+            border: "1px solid #FCA5A5",
+            background: "#FEF2F2",
+            color: "#B91C1C",
+            fontWeight: 600,
+            cursor: "pointer",
+          }}
+        >
+          Reset Demo Data
+        </button>
       </div>
-
-      <button className="save-btn" onClick={handleSave} style={{ cursor: "pointer" }}>
-        Save Settings
-      </button>
     </DashboardLayout>
   );
 }

@@ -3,36 +3,17 @@ import "../styles/FacultyManagementTable.css";
 import { useData } from "../context/DataContext";
 import { FiEdit, FiTrash2 } from "react-icons/fi";
 
-function FacultyManagementTable() {
+function FacultyManagementTable({ searchTerm = "" }) {
   const { users, toggleUserStatus } = useData();
 
-  const facultyList = users.filter((u) => u.role === "faculty");
-
-  // Fallback list if only one faculty is in initial data
-  const displayFaculty = facultyList.length >= 3 ? facultyList : [
-    ...facultyList,
-    {
-      id: "fac-2",
-      name: "Dr. Sunita Mehta",
-      department: "Information Technology",
-      course: "Head of IT Department",
-      status: "Active"
-    },
-    {
-      id: "fac-3",
-      name: "Prof. Rajesh Patel",
-      department: "AI & Data Science",
-      course: "Associate Professor",
-      status: "Active"
-    },
-    {
-      id: "fac-4",
-      name: "Dr. Anirudh Joshi",
-      department: "Mechanical Engineering",
-      course: "Department Coordinator",
-      status: "Inactive"
-    }
-  ];
+  const q = searchTerm.toLowerCase();
+  const facultyList = users.filter(
+    (u) =>
+      u.role === "faculty" &&
+      (!q ||
+        (u.fullName || u.name || "").toLowerCase().includes(q) ||
+        (u.department || "").toLowerCase().includes(q))
+  );
 
   return (
     <div className="management-table">
@@ -47,11 +28,11 @@ function FacultyManagementTable() {
           </tr>
         </thead>
         <tbody>
-          {displayFaculty.map((member) => (
+          {facultyList.map((member) => (
             <tr key={member.id || member._id}>
               <td><strong>{member.fullName || member.name}</strong></td>
               <td>{member.department || "Computer Science & Engineering"}</td>
-              <td>{member.course || member.designation || "Academic Verifier"}</td>
+              <td>{member.designation || member.course || "Academic Verifier"}</td>
               <td>
                 <span
                   className={`status ${(member.status || "Active").toLowerCase()}`}

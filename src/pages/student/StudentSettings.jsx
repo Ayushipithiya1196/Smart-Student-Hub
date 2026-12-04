@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import DashboardLayout from "../../layouts/DashboardLayout";
 import { useAuth } from "../../context/AuthContext";
 import { useData } from "../../context/DataContext";
 import {
@@ -12,7 +13,7 @@ import {
 } from "lucide-react";
 
 function StudentSettings() {
-  const { user } = useAuth();
+  const { changePassword } = useAuth();
   const { resetDemoData, showToast } = useData();
 
   const [currentPassword, setCurrentPassword] = useState("");
@@ -22,19 +23,25 @@ function StudentSettings() {
   const [emailNotif, setEmailNotif] = useState(true);
   const [inAppNotif, setInAppNotif] = useState(true);
 
-  const handlePasswordSubmit = (e) => {
+  const handlePasswordSubmit = async (e) => {
     e.preventDefault();
     if (newPassword !== confirmPassword) {
       showToast("Passwords do not match.", "error");
       return;
     }
-    showToast("Password updated successfully!", "success");
-    setCurrentPassword("");
-    setNewPassword("");
-    setConfirmPassword("");
+    try {
+      await changePassword(currentPassword, newPassword);
+      showToast("Password updated successfully!", "success");
+      setCurrentPassword("");
+      setNewPassword("");
+      setConfirmPassword("");
+    } catch (err) {
+      showToast(err.message || "Failed to update password.", "error");
+    }
   };
 
   return (
+    <DashboardLayout>
     <div className="max-w-4xl mx-auto space-y-6">
       <div>
         <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight">Account & Platform Settings</h1>
@@ -159,6 +166,7 @@ function StudentSettings() {
         </div>
       </div>
     </div>
+    </DashboardLayout>
   );
 }
 

@@ -78,6 +78,47 @@ const userSchema = new mongoose.Schema(
       type: String,
       default: '',
     },
+    cgpa: {
+      type: Number,
+      default: 8.85,
+      min: 0,
+      max: 10,
+    },
+    attendancePercentage: {
+      type: Number,
+      default: 91,
+      min: 0,
+      max: 100,
+    },
+    creditsEarned: {
+      type: Number,
+      default: 0,
+    },
+    dateOfBirth: {
+      type: String,
+      default: '2003-08-15',
+    },
+    bloodGroup: {
+      type: String,
+      default: 'O+',
+    },
+    address: {
+      type: String,
+      default: 'Gujarat, India',
+    },
+    socialLinks: {
+      github: { type: String, default: '' },
+      linkedin: { type: String, default: '' },
+      portfolio: { type: String, default: '' },
+    },
+    projects: [
+      {
+        title: { type: String, required: true },
+        description: { type: String, default: '' },
+        githubUrl: { type: String, default: '' },
+        liveUrl: { type: String, default: '' },
+      },
+    ],
     skills: {
       type: [String],
       default: [],

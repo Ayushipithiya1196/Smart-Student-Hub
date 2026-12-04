@@ -3,28 +3,36 @@ import "../styles/UploadCertificateModal.css";
 import { useData } from "../context/DataContext";
 
 function UploadCertificateModal({ isOpen, onClose }) {
-  const { uploadCertificate } = useData();
+  const { uploadCertificate, activities } = useData();
 
   const [title, setTitle] = useState("");
   const [organization, setOrganization] = useState("");
   const [date, setDate] = useState(new Date().toISOString().split("T")[0]);
+  const [activityId, setActivityId] = useState("");
+  const [file, setFile] = useState(null);
 
   if (!isOpen) return null;
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (!title.trim()) return;
 
-    uploadCertificate({
-      title: title.trim(),
-      issuer: organization.trim() || "Accredited Body",
-      issueDate: date,
-      fileName: `${title.replace(/\s+/g, "_")}.pdf`,
-      fileSize: "1.8 MB",
-    });
+    await uploadCertificate(
+      {
+        title: title.trim(),
+        issuer: organization.trim() || "Accredited Body",
+        issueDate: date,
+        activityId: activityId || undefined,
+        fileName: file ? file.name : `${title.replace(/\s+/g, "_")}.pdf`,
+        fileSize: file ? `${(file.size / (1024 * 1024)).toFixed(2)} MB` : "1.8 MB",
+      },
+      file
+    );
 
     setTitle("");
     setOrganization("");
+    setActivityId("");
+    setFile(null);
     onClose();
   };
 
@@ -60,6 +68,18 @@ function UploadCertificateModal({ isOpen, onClose }) {
           </div>
 
           <div className="form-group">
+            <label>Link to Existing Activity (Optional)</label>
+            <select value={activityId} onChange={(e) => setActivityId(e.target.value)}>
+              <option value="">Create as new Certification Record</option>
+              {activities.map((a) => (
+                <option key={a.id || a._id} value={a._id || a.id}>
+                  {a.title} ({a.status})
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="form-group">
             <label>Issue Date</label>
             <input
               type="date"
@@ -70,8 +90,12 @@ function UploadCertificateModal({ isOpen, onClose }) {
           </div>
 
           <div className="form-group">
-            <label>Certificate File (PDF or Image)</label>
-            <input type="file" />
+            <label>Certificate File (PDF, JPG, or PNG)</label>
+            <input
+              type="file"
+              accept=".pdf,.png,.jpg,.jpeg"
+              onChange={(e) => setFile(e.target.files?.[0] || null)}
+            />
           </div>
 
           <button type="submit" className="submit-btn">

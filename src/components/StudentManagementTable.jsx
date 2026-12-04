@@ -3,10 +3,18 @@ import "../styles/StudentManagementTable.css";
 import { useData } from "../context/DataContext";
 import { FiEdit, FiTrash2 } from "react-icons/fi";
 
-function StudentManagementTable() {
+function StudentManagementTable({ searchTerm = "" }) {
   const { users, toggleUserStatus } = useData();
 
-  const students = users.filter((u) => u.role === "student");
+  const q = searchTerm.toLowerCase();
+  const students = users.filter(
+    (u) =>
+      u.role === "student" &&
+      (!q ||
+        (u.fullName || u.name || "").toLowerCase().includes(q) ||
+        (u.studentId || "").toLowerCase().includes(q) ||
+        (u.department || "").toLowerCase().includes(q))
+  );
 
   return (
     <div className="management-table">
@@ -49,9 +57,9 @@ function StudentManagementTable() {
                   </button>
                   <button
                     className="delete-btn"
-                    title="Delete Student Record"
+                    title="Deactivate Student Record"
                     onClick={() => {
-                      if (window.confirm(`Deactivate student ${student.fullName || student.name}?`)) {
+                      if (window.confirm(`Toggle active status for ${student.fullName || student.name}?`)) {
                         toggleUserStatus(student.id || student._id);
                       }
                     }}

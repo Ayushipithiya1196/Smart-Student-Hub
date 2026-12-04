@@ -32,10 +32,13 @@ const fetchAPI = async (endpoint, options = {}) => {
   };
 
   const response = await fetch(`${API_BASE_URL}${endpoint}`, config);
-  const data = await response.json();
+  const contentType = response.headers.get('content-type') || '';
+  const data = contentType.includes('application/json')
+    ? await response.json()
+    : await response.text();
 
   if (!response.ok) {
-    throw new Error(data.message || 'API request failed');
+    throw new Error((typeof data === 'object' && data.message) || 'API request failed');
   }
 
   return data;
@@ -65,6 +68,11 @@ export const api = {
         method: 'PUT',
         body: JSON.stringify(passwords),
       }),
+  },
+
+  // Student Dashboard API
+  student: {
+    getDashboard: () => fetchAPI('/student/dashboard'),
   },
 
   // Student Dashboard & Activities API
@@ -98,6 +106,8 @@ export const api = {
     getDashboard: () => fetchAPI('/faculty/dashboard'),
     getPendingQueue: (params = '') => fetchAPI(`/faculty/pending${params}`),
     getReviewedActivities: () => fetchAPI('/faculty/reviewed'),
+    getStudents: (params = '') => fetchAPI(`/faculty/students${params}`),
+    getStudentDetails: (id) => fetchAPI(`/faculty/students/${id}`),
     approveActivity: (id, remarks = '') =>
       fetchAPI(`/faculty/activities/${id}/approve`, {
         method: 'PUT',
@@ -114,6 +124,11 @@ export const api = {
   admin: {
     getDashboard: () => fetchAPI('/admin/dashboard'),
     getUsers: (params = '') => fetchAPI(`/admin/users${params}`),
+    createUser: (userData) =>
+      fetchAPI('/admin/users', {
+        method: 'POST',
+        body: JSON.stringify(userData),
+      }),
     updateUserStatus: (id, isActive) =>
       fetchAPI(`/admin/users/${id}/status`, {
         method: 'PUT',
@@ -123,6 +138,31 @@ export const api = {
       fetchAPI(`/admin/users/${id}/role`, {
         method: 'PUT',
         body: JSON.stringify({ role }),
+      }),
+    getDepartments: () => fetchAPI('/admin/departments'),
+    createDepartment: (deptData) =>
+      fetchAPI('/admin/departments', {
+        method: 'POST',
+        body: JSON.stringify(deptData),
+      }),
+    updateDepartment: (id, deptData) =>
+      fetchAPI(`/admin/departments/${id}`, {
+        method: 'PUT',
+        body: JSON.stringify(deptData),
+      }),
+    deleteDepartment: (id) =>
+      fetchAPI(`/admin/departments/${id}`, {
+        method: 'DELETE',
+      }),
+    getSettings: () => fetchAPI('/admin/settings'),
+    updateSettings: (settingsData) =>
+      fetchAPI('/admin/settings', {
+        method: 'PUT',
+        body: JSON.stringify(settingsData),
+      }),
+    syncIntegration: (integrationId) =>
+      fetchAPI(`/admin/integrations/${integrationId}/sync`, {
+        method: 'POST',
       }),
     getReports: (params = '') => fetchAPI(`/reports${params}`),
     exportCSVUrl: `${API_BASE_URL}/reports/csv`,
@@ -168,12 +208,37 @@ export const api = {
 
   // Certificate Upload API
   certificates: {
+    getAll: () => fetchAPI('/certificates'),
     upload: (formData) =>
       fetchAPI('/certificates/upload', {
         method: 'POST',
         body: formData,
       }),
     getByActivity: (activityId) => fetchAPI(`/certificates/activity/${activityId}`),
+    delete: (id) =>
+      fetchAPI(`/certificates/${id}`, {
+        method: 'DELETE',
+      }),
+  },
+
+  // AI Mentor Agent & Atlas Vector Search API
+  ai: {
+    assist: (payload) =>
+      fetchAPI('/ai/assist', {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      }),
+    chat: (payload) =>
+      fetchAPI('/ai/chat', {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      }),
+    vectorSearch: (q) => fetchAPI(`/ai/vector-search?q=${encodeURIComponent(q)}`),
+    vectorStatus: () => fetchAPI('/ai/vector-status'),
+    reindexVectors: () =>
+      fetchAPI('/ai/reindex', {
+        method: 'POST',
+      }),
   },
 };
 

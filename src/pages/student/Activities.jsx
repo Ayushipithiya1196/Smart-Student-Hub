@@ -7,32 +7,56 @@ import ActivityTable from "../../components/ActivityTable";
 import AddActivityModal from "../../components/AddActivityModal";
 
 function Activities() {
-
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [editingActivity, setEditingActivity] = useState(null);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [statusFilter, setStatusFilter] = useState("All");
+  const [categoryFilter, setCategoryFilter] = useState("All");
+
+  const handleOpenAdd = () => {
+    setEditingActivity(null);
+    setIsModalOpen(true);
+  };
+
+  const handleOpenEdit = (activity) => {
+    setEditingActivity(activity);
+    setIsModalOpen(true);
+  };
 
   return (
     <DashboardLayout>
-
       <div className="activities-header">
-
         <div>
-          <h1>Activities</h1>
-          <p>Manage your extracurricular and academic activities.</p>
+          <h1>Activity Tracker</h1>
+          <p>Document workshops, conferences, MOOCs, internships, volunteering, and competitions for faculty verification.</p>
         </div>
-
       </div>
 
       <ActivityToolbar
-        onAdd={() => setIsModalOpen(true)}
+        onAdd={handleOpenAdd}
+        searchTerm={searchTerm}
+        onSearchChange={setSearchTerm}
+        statusFilter={statusFilter}
+        onStatusChange={setStatusFilter}
+        categoryFilter={categoryFilter}
+        onCategoryChange={setCategoryFilter}
       />
 
-      <ActivityTable />
+      <ActivityTable
+        searchTerm={searchTerm}
+        statusFilter={statusFilter}
+        categoryFilter={categoryFilter}
+        onEditOrResubmit={handleOpenEdit}
+      />
 
       <AddActivityModal
         isOpen={isModalOpen}
-        onClose={() => setIsModalOpen(false)}
+        onClose={() => {
+          setIsModalOpen(false);
+          setEditingActivity(null);
+        }}
+        editingActivity={editingActivity}
       />
-
     </DashboardLayout>
   );
 }

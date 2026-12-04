@@ -16,6 +16,7 @@ import notificationRoutes from './routes/notificationRoutes.js';
 import opportunityRoutes from './routes/opportunityRoutes.js';
 import portfolioRoutes from './routes/portfolioRoutes.js';
 import reportRoutes from './routes/reportRoutes.js';
+import aiRoutes from './routes/aiRoutes.js';
 
 // Import Error Middleware
 import { notFound, errorHandler } from './middleware/errorMiddleware.js';
@@ -51,6 +52,7 @@ app.get('/api/v1', (req, res) => {
 // API Routes Mounting
 app.use('/api/v1/auth', authRoutes);
 app.use('/api/v1/student', studentRoutes);
+app.use('/api/v1/students', studentRoutes);
 app.use('/api/v1/faculty', facultyRoutes);
 app.use('/api/v1/admin', adminRoutes);
 app.use('/api/v1/admin/reports', reportRoutes);
@@ -60,6 +62,7 @@ app.use('/api/v1/certificates', certificateRoutes);
 app.use('/api/v1/notifications', notificationRoutes);
 app.use('/api/v1/opportunities', opportunityRoutes);
 app.use('/api/v1/portfolio', portfolioRoutes);
+app.use('/api/v1/ai', aiRoutes);
 
 // Error Handling Middleware
 app.use(notFound);

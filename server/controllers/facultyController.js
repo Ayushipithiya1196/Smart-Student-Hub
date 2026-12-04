@@ -1,5 +1,7 @@
 import Activity from '../models/Activity.js';
+import Certificate from '../models/Certificate.js';
 import Notification from '../models/Notification.js';
+import User from '../models/User.js';
 import asyncHandler from '../utils/asyncHandler.js';
 
 // @desc    Get faculty dashboard real database metrics
@@ -9,6 +11,8 @@ export const getFacultyDashboard = asyncHandler(async (req, res) => {
   const pendingCount = await Activity.countDocuments({ status: 'Pending' });
   const approvedCount = await Activity.countDocuments({ status: 'Approved' });
   const rejectedCount = await Activity.countDocuments({ status: 'Rejected' });
+  const totalStudents = await User.countDocuments({ role: 'student' });
+  const totalActivities = await Activity.countDocuments();
   const totalReviewed = approvedCount + rejectedCount;
 
   const recentPending = await Activity.find({ status: 'Pending' })
@@ -18,11 +22,80 @@ export const getFacultyDashboard = asyncHandler(async (req, res) => {
   res.json({
     success: true,
     data: {
+      totalStudents,
       pendingReviews: pendingCount,
+      pendingCount,
       totalReviewed,
       approvedCount,
       rejectedCount,
+      totalActivities,
       recentPending,
+    },
+  });
+});
+
+// @desc    Get all students for faculty mentoring
+// @route   GET /api/v1/faculty/students
+// @access  Private (Faculty / Admin)
+export const getFacultyStudents = asyncHandler(async (req, res) => {
+  const { department, search } = req.query;
+  const query = { role: 'student' };
+
+  if (department && department !== 'all') {
+    query.department = new RegExp(department, 'i');
+  }
+  if (search) {
+    query.$or = [
+      { fullName: { $regex: search, $options: 'i' } },
+      { studentId: { $regex: search, $options: 'i' } },
+      { email: { $regex: search, $options: 'i' } },
+    ];
+  }
+
+  const students = await User.find(query).select('-password').sort({ createdAt: -1 });
+  res.json({
+    success: true,
+    count: students.length,
+    data: students,
+  });
+});
+
+// @desc    Get single student details with activities & certificates
+// @route   GET /api/v1/faculty/students/:id
+// @access  Private (Faculty / Admin)
+export const getFacultyStudentDetails = asyncHandler(async (req, res) => {
+  const param = req.params.id;
+  let student = null;
+  if (param.match(/^[0-9a-fA-F]{24}$/)) {
+    student = await User.findById(param).select('-password');
+  }
+  if (!student) {
+    student = await User.findOne({ studentId: param }).select('-password');
+  }
+
+  if (!student) {
+    res.status(404);
+    throw new Error('Student not found');
+  }
+
+  const activities = await Activity.find({ student: student._id }).sort({ createdAt: -1 });
+  const certificates = await Certificate.find({ student: student._id }).sort({ createdAt: -1 });
+  const approved = activities.filter(a => a.status === 'Approved');
+  const creditsEarned = approved.reduce((sum, a) => sum + (Number(a.credits) || 2), 0);
+
+  res.json({
+    success: true,
+    data: {
+      student,
+      activities,
+      certificates,
+      stats: {
+        totalActivities: activities.length,
+        approvedActivities: approved.length,
+        pendingActivities: activities.filter(a => a.status === 'Pending').length,
+        creditsEarned,
+        portfolioScore: Math.min(100, 60 + approved.length * 8 + certificates.length * 4),
+      },
     },
   });
 });
@@ -90,6 +163,11 @@ export const approveActivity = asyncHandler(async (req, res) => {
   activity.rejectionReason = '';
 
   await activity.save();
+
+  // Recalculate student's total earned credits
+  const approvedForStudent = await Activity.find({ student: activity.student, status: 'Approved' });
+  const totalCredits = approvedForStudent.reduce((sum, a) => sum + (Number(a.credits) || 2), 0);
+  await User.findByIdAndUpdate(activity.student, { creditsEarned: totalCredits });
 
   // Create success notification for student
   await Notification.create({

@@ -9,7 +9,7 @@ import { authorize } from '../middleware/roleMiddleware.js';
 const router = express.Router();
 
 router.use(protect);
-router.use(authorize('admin'));
+router.use(authorize('admin', 'faculty'));
 
 router.get('/', generateReport);
 router.get('/csv', exportReportCSV);

@@ -15,7 +15,10 @@ import {
   FiCheckSquare,
   FiFileText,
   FiSliders,
-  FiShield
+  FiShield,
+  FiBriefcase,
+  FiBell,
+  FiLink,
 } from "react-icons/fi";
 
 import { FaGraduationCap } from "react-icons/fa";
@@ -65,6 +68,18 @@ const Sidebar = () => {
               <span>Reports</span>
             </NavLink>
           </li>
+          <li>
+            <NavLink to="/faculty-notifications" className={({ isActive }) => isActive ? "menu-link active" : "menu-link"}>
+              <FiBell />
+              <span>Alerts</span>
+            </NavLink>
+          </li>
+          <li>
+            <NavLink to="/faculty-settings" className={({ isActive }) => isActive ? "menu-link active" : "menu-link"}>
+              <FiSettings />
+              <span>Settings</span>
+            </NavLink>
+          </li>
         </>
       );
     }
@@ -103,9 +118,27 @@ const Sidebar = () => {
             </NavLink>
           </li>
           <li>
+            <NavLink to="/admin-opportunities" className={({ isActive }) => isActive ? "menu-link active" : "menu-link"}>
+              <FiBriefcase />
+              <span>Opportunities</span>
+            </NavLink>
+          </li>
+          <li>
+            <NavLink to="/admin-integrations" className={({ isActive }) => isActive ? "menu-link active" : "menu-link"}>
+              <FiLink />
+              <span>LMS / ERP</span>
+            </NavLink>
+          </li>
+          <li>
             <NavLink to="/admin-reports" className={({ isActive }) => isActive ? "menu-link active" : "menu-link"}>
               <FiFileText />
-              <span>Reports</span>
+              <span>NAAC Reports</span>
+            </NavLink>
+          </li>
+          <li>
+            <NavLink to="/college-settings" className={({ isActive }) => isActive ? "menu-link active" : "menu-link"}>
+              <FiSettings />
+              <span>College Info</span>
             </NavLink>
           </li>
           <li>
@@ -149,6 +182,24 @@ const Sidebar = () => {
           <NavLink to="/portfolio" className={({ isActive }) => isActive ? "menu-link active" : "menu-link"}>
             <FiFolder />
             <span>Portfolio</span>
+          </NavLink>
+        </li>
+        <li>
+          <NavLink to="/opportunities" className={({ isActive }) => isActive ? "menu-link active" : "menu-link"}>
+            <FiBriefcase />
+            <span>Opportunities</span>
+          </NavLink>
+        </li>
+        <li>
+          <NavLink to="/notifications" className={({ isActive }) => isActive ? "menu-link active" : "menu-link"}>
+            <FiBell />
+            <span>Notifications</span>
+          </NavLink>
+        </li>
+        <li>
+          <NavLink to="/settings" className={({ isActive }) => isActive ? "menu-link active" : "menu-link"}>
+            <FiSettings />
+            <span>Settings</span>
           </NavLink>
         </li>
       </>

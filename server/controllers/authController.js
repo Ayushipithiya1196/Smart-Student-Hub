@@ -6,7 +6,7 @@ import asyncHandler from '../utils/asyncHandler.js';
 // @route   POST /api/v1/auth/register
 // @access  Public
 export const registerStudent = asyncHandler(async (req, res) => {
-  const { fullName, email, password, studentId, department, course, academicYear } = req.body;
+  const { fullName, email, password, studentId, enrollmentNumber, department, course, academicYear, semester } = req.body;
 
   if (!fullName || !email || !password) {
     res.status(400);
@@ -25,10 +25,12 @@ export const registerStudent = asyncHandler(async (req, res) => {
     email: email.toLowerCase(),
     password,
     role: 'student',
-    studentId: studentId || `CS${Math.floor(100000 + Math.random() * 900000)}`,
+    studentId: studentId || enrollmentNumber || `CS${Math.floor(100000 + Math.random() * 900000)}`,
+    enrollmentNumber: enrollmentNumber || studentId || null,
     department: department || 'Computer Science & Engineering',
     course: course || 'B.Tech Computer Science',
-    academicYear: academicYear || '4th Year (2025)',
+    academicYear: academicYear || '2026 - 2027',
+    semester: semester || 'Semester 1',
   });
 
   if (user) {
@@ -38,11 +40,22 @@ export const registerStudent = asyncHandler(async (req, res) => {
       data: {
         _id: user._id,
         fullName: user.fullName,
+        name: user.fullName,
         email: user.email,
         role: user.role,
         studentId: user.studentId,
+        enrollmentNumber: user.enrollmentNumber,
         department: user.department,
         course: user.course,
+        academicYear: user.academicYear,
+        semester: user.semester,
+        cgpa: user.cgpa,
+        attendancePercentage: user.attendancePercentage,
+        creditsEarned: user.creditsEarned,
+        avatar: user.profileImage,
+        skills: user.skills,
+        socialLinks: user.socialLinks,
+        projects: user.projects,
         token: generateToken(user._id),
       },
     });
@@ -81,11 +94,25 @@ export const loginUser = asyncHandler(async (req, res) => {
         email: user.email,
         role: user.role,
         studentId: user.studentId,
+        enrollmentNumber: user.enrollmentNumber,
         facultyId: user.facultyId,
         adminId: user.adminId,
         department: user.department,
         course: user.course,
         academicYear: user.academicYear,
+        semester: user.semester,
+        cgpa: user.cgpa,
+        attendancePercentage: user.attendancePercentage,
+        creditsEarned: user.creditsEarned,
+        phone: user.phone,
+        bio: user.bio,
+        address: user.address,
+        dateOfBirth: user.dateOfBirth,
+        bloodGroup: user.bloodGroup,
+        skills: user.skills,
+        interests: user.interests,
+        socialLinks: user.socialLinks,
+        projects: user.projects,
         avatar: user.profileImage,
         token: generateToken(user._id),
       },
@@ -123,8 +150,25 @@ export const updateProfile = asyncHandler(async (req, res) => {
     user.fullName = req.body.fullName || user.fullName;
     user.phone = req.body.phone !== undefined ? req.body.phone : user.phone;
     user.bio = req.body.bio !== undefined ? req.body.bio : user.bio;
-    user.skills = req.body.skills || user.skills;
-    user.interests = req.body.interests || user.interests;
+    user.address = req.body.address !== undefined ? req.body.address : user.address;
+    user.dateOfBirth = req.body.dateOfBirth !== undefined ? req.body.dateOfBirth : user.dateOfBirth;
+    user.bloodGroup = req.body.bloodGroup !== undefined ? req.body.bloodGroup : user.bloodGroup;
+    user.department = req.body.department || user.department;
+    user.course = req.body.course || user.course;
+    user.semester = req.body.semester || user.semester;
+    user.academicYear = req.body.academicYear || user.academicYear;
+    if (req.body.cgpa !== undefined) user.cgpa = Number(req.body.cgpa);
+    if (req.body.attendancePercentage !== undefined) {
+      user.attendancePercentage = Number(req.body.attendancePercentage);
+    }
+    if (req.body.skills) user.skills = req.body.skills;
+    if (req.body.interests) user.interests = req.body.interests;
+    if (req.body.socialLinks) {
+      user.socialLinks = { ...user.socialLinks, ...req.body.socialLinks };
+    }
+    if (Array.isArray(req.body.projects)) {
+      user.projects = req.body.projects;
+    }
     if (req.body.profileImage) {
       user.profileImage = req.body.profileImage;
     }

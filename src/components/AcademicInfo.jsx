@@ -1,7 +1,7 @@
 import React from "react";
 import "../styles/AcademicInfo.css";
 import { useAuth } from "../context/AuthContext";
-
+import { useData } from "../context/DataContext";
 import {
   FiBook,
   FiHash,
@@ -13,11 +13,17 @@ import {
 
 function AcademicInfo() {
   const { user } = useAuth();
+  const { activities } = useData();
 
   const department = user?.department || "Computer Science & Engineering";
   const enrollmentNo = user?.studentId || user?.enrollmentNumber || "CS2022045";
   const semester = user?.semester || "Semester 7";
   const course = user?.course || "B.Tech Computer Science";
+  const cgpa = user?.cgpa ?? 8.95;
+  const attendance = user?.attendancePercentage ?? 92;
+  const earnedCredits = activities
+    .filter((a) => a.status === "Approved")
+    .reduce((sum, a) => sum + (Number(a.credits) || 2), 0);
 
   return (
     <div className="academic-card">
@@ -43,16 +49,16 @@ function AcademicInfo() {
         <div className="academic-item">
           <FiAward className="academic-icon" />
           <div>
-            <span>Semester</span>
-            <p>{semester}</p>
+            <span>Semester & Attendance</span>
+            <p>{semester} ({attendance}%)</p>
           </div>
         </div>
 
         <div className="academic-item">
           <FiTrendingUp className="academic-icon" />
           <div>
-            <span>CGPA</span>
-            <p>8.95 / 10</p>
+            <span>CGPA & Activity Credits</span>
+            <p>{cgpa} / 10 • {earnedCredits} Cr</p>
           </div>
         </div>
 
@@ -68,7 +74,7 @@ function AcademicInfo() {
           <FiCalendar className="academic-icon" />
           <div>
             <span>Academic Year</span>
-            <p>2026 - 2027</p>
+            <p>{user?.academicYear || "2026 - 2027"}</p>
           </div>
         </div>
       </div>

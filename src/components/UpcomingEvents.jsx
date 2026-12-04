@@ -1,54 +1,57 @@
 import React from "react";
 import "../styles/UpcomingEvents.css";
+import { useData } from "../context/DataContext";
+import { useNavigate } from "react-router-dom";
 
-const events = [
-  {
-    title: "AI Workshop",
-    date: "28 July",
-    color: "#3B82F6",
-  },
-  {
-    title: "Hackathon",
-    date: "30 July",
-    color: "#8B5CF6",
-  },
-  {
-    title: "Resume Building",
-    date: "2 Aug",
-    color: "#10B981",
-  },
-];
+const DOT_COLORS = ["#3B82F6", "#8B5CF6", "#10B981", "#F59E0B"];
 
 const UpcomingEvents = () => {
+  const { opportunities } = useData();
+  const navigate = useNavigate();
+
+  const displayEvents = (opportunities || []).slice(0, 4);
+
   return (
     <div className="events-card">
-
-      <h2>Upcoming Events</h2>
-
-      {events.map((event, index) => (
-
-        <div
-          className="event-item"
-          key={index}
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "12px" }}>
+        <h2 style={{ margin: 0 }}>Upcoming Opportunities</h2>
+        <button
+          onClick={() => navigate("/opportunities")}
+          style={{
+            background: "transparent",
+            border: "none",
+            color: "#2563EB",
+            fontSize: "12px",
+            fontWeight: 600,
+            cursor: "pointer",
+          }}
         >
+          View All →
+        </button>
+      </div>
 
+      {displayEvents.length === 0 ? (
+        <p style={{ fontSize: "13px", color: "#64748B" }}>No upcoming opportunities posted yet.</p>
+      ) : (
+        displayEvents.map((event, index) => (
           <div
-            className="event-dot"
-            style={{ background: event.color }}
-          ></div>
+            className="event-item"
+            key={event.id || event._id || index}
+            onClick={() => navigate("/opportunities")}
+            style={{ cursor: "pointer" }}
+          >
+            <div
+              className="event-dot"
+              style={{ background: DOT_COLORS[index % DOT_COLORS.length] }}
+            ></div>
 
-          <div className="event-info">
-
-            <h4>{event.title}</h4>
-
-            <p>{event.date}</p>
-
+            <div className="event-info">
+              <h4>{event.title}</h4>
+              <p>{event.organization} • Deadline: {event.deadline}</p>
+            </div>
           </div>
-
-        </div>
-
-      ))}
-
+        ))
+      )}
     </div>
   );
 };

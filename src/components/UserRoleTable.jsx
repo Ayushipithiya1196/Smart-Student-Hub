@@ -3,8 +3,18 @@ import "../styles/UserRoleTable.css";
 import { useData } from "../context/DataContext";
 import { FiEdit, FiShield } from "react-icons/fi";
 
-function UserRoleTable() {
+function UserRoleTable({ searchTerm = "", roleFilter = "All" }) {
   const { users, toggleUserStatus, updateUserAdmin } = useData();
+
+  const q = searchTerm.toLowerCase();
+  const filteredUsers = users.filter((u) => {
+    const matchesSearch =
+      !q ||
+      (u.fullName || u.name || "").toLowerCase().includes(q) ||
+      (u.email || "").toLowerCase().includes(q);
+    const matchesRole = roleFilter === "All" || u.role === roleFilter;
+    return matchesSearch && matchesRole;
+  });
 
   const handleRoleToggle = (user) => {
     const roles = ["student", "faculty", "admin"];
@@ -25,7 +35,7 @@ function UserRoleTable() {
           </tr>
         </thead>
         <tbody>
-          {users.map((user) => (
+          {filteredUsers.map((user) => (
             <tr key={user.id || user._id}>
               <td><strong>{user.fullName || user.name}</strong></td>
               <td>{user.email}</td>

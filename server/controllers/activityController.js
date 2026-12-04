@@ -6,7 +6,22 @@ import asyncHandler from '../utils/asyncHandler.js';
 // @route   POST /api/v1/activities
 // @access  Private (Student)
 export const createActivity = asyncHandler(async (req, res) => {
-  const { title, description, category, organization, achievementLevel, startDate, endDate, skills, participationType } = req.body;
+  const {
+    title,
+    description,
+    category,
+    organization,
+    achievementLevel,
+    startDate,
+    endDate,
+    skills,
+    participationType,
+    credits,
+    semester,
+    academicYear,
+    certificateName,
+    certificateUrl,
+  } = req.body;
 
   if (!title || !description || !category || !organization) {
     res.status(400);
@@ -25,8 +40,13 @@ export const createActivity = asyncHandler(async (req, res) => {
     achievementLevel: achievementLevel || 'Institutional',
     startDate,
     endDate,
-    skills: Array.isArray(skills) ? skills : (skills ? skills.split(',').map(s => s.trim()) : []),
+    skills: Array.isArray(skills) ? skills : (skills ? skills.split(',').map(s => s.trim()).filter(Boolean) : []),
     participationType: participationType || 'Individual',
+    credits: Number(credits) || 2,
+    semester: semester || req.user.semester || '7th',
+    academicYear: academicYear || req.user.academicYear || '2026 - 2027',
+    certificateName: certificateName || '',
+    certificateUrl: certificateUrl || '',
     status: 'Pending',
   });
 

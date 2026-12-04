@@ -27,7 +27,7 @@ function Register() {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [error, setError] = useState("");
 
-  const handleRegister = (e) => {
+  const handleRegister = async (e) => {
     e.preventDefault();
     setError("");
 
@@ -36,10 +36,11 @@ function Register() {
       return;
     }
 
-    const res = register({
+    const res = await register({
       name: fullName.trim(),
       fullName: fullName.trim(),
       email: email.trim(),
+      password,
       studentId: enrollment.trim(),
       enrollmentNumber: enrollment.trim(),
       department: department || "Computer Science & Engineering",
@@ -48,10 +49,9 @@ function Register() {
     });
 
     if (res && res.success) {
-      alert("Registration Successful! Welcome to Smart Student Hub.");
       navigate("/dashboard");
     } else {
-      setError("Failed to register. Please check your details.");
+      setError(res?.message || "Failed to register. Please check your details.");
     }
   };
 

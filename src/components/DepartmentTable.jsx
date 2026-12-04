@@ -1,61 +1,23 @@
-import React, { useState } from "react";
+import React from "react";
 import "../styles/DepartmentTable.css";
+import { useData } from "../context/DataContext";
 import { FiEdit, FiTrash2 } from "react-icons/fi";
 
-const INITIAL_DEPARTMENTS = [
-  {
-    id: 1,
-    name: "Computer Engineering",
-    hod: "Dr. Mehta",
-    students: 120,
-    faculty: 18,
-  },
-  {
-    id: 2,
-    name: "Information Technology",
-    hod: "Dr. Shah",
-    students: 105,
-    faculty: 15,
-  },
-  {
-    id: 3,
-    name: "AI & DS",
-    hod: "Dr. Patel",
-    students: 90,
-    faculty: 12,
-  },
-  {
-    id: 4,
-    name: "Mechanical",
-    hod: "Dr. Joshi",
-    students: 140,
-    faculty: 20,
-  },
-];
+function DepartmentTable({ searchTerm = "" }) {
+  const { departments, updateDepartment, deleteDepartment } = useData();
 
-function DepartmentTable() {
-  const [departments, setDepartments] = useState(() => {
-    const saved = localStorage.getItem("ssh_departments");
-    if (saved) {
-      try { return JSON.parse(saved); } catch {}
-    }
-    return INITIAL_DEPARTMENTS;
-  });
+  const q = searchTerm.toLowerCase();
+  const filtered = (departments || []).filter(
+    (d) =>
+      !q ||
+      (d.name || "").toLowerCase().includes(q) ||
+      (d.hod || "").toLowerCase().includes(q)
+  );
 
-  const handleDelete = (id, name) => {
-    if (window.confirm(`Delete department "${name}"?`)) {
-      const updated = departments.filter((d) => d.id !== id);
-      setDepartments(updated);
-      localStorage.setItem("ssh_departments", JSON.stringify(updated));
-    }
-  };
-
-  const handleEditHOD = (id, currentHOD, name) => {
-    const newHOD = prompt(`Enter new Head of Department (HOD) for ${name}:`, currentHOD);
+  const handleEditHOD = (dept) => {
+    const newHOD = window.prompt(`Enter new Head of Department (HOD) for ${dept.name}:`, dept.hod);
     if (newHOD && newHOD.trim()) {
-      const updated = departments.map((d) => d.id === id ? { ...d, hod: newHOD.trim() } : d);
-      setDepartments(updated);
-      localStorage.setItem("ssh_departments", JSON.stringify(updated));
+      updateDepartment(dept.id || dept._id, { hod: newHOD.trim() });
     }
   };
 
@@ -68,29 +30,37 @@ function DepartmentTable() {
             <th>HOD</th>
             <th>Students</th>
             <th>Faculty</th>
+            <th>Accreditation</th>
             <th>Action</th>
           </tr>
         </thead>
         <tbody>
-          {departments.map((department) => (
-            <tr key={department.id}>
+          {filtered.map((department) => (
+            <tr key={department.id || department._id}>
               <td><strong>{department.name}</strong></td>
               <td>{department.hod}</td>
-              <td>{department.students}</td>
-              <td>{department.faculty}</td>
+              <td>{department.studentsCount ?? department.students ?? 60}</td>
+              <td>{department.facultyCount ?? department.faculty ?? 10}</td>
+              <td>
+                <span className="status active">{department.accreditationStatus || "NAAC Accredited"}</span>
+              </td>
               <td>
                 <div className="action-buttons">
                   <button
                     className="edit-btn"
                     title="Change Head of Department"
-                    onClick={() => handleEditHOD(department.id, department.hod, department.name)}
+                    onClick={() => handleEditHOD(department)}
                   >
                     <FiEdit />
                   </button>
                   <button
                     className="delete-btn"
                     title="Delete Department"
-                    onClick={() => handleDelete(department.id, department.name)}
+                    onClick={() => {
+                      if (window.confirm(`Delete department "${department.name}"?`)) {
+                        deleteDepartment(department.id || department._id);
+                      }
+                    }}
                   >
                     <FiTrash2 />
                   </button>

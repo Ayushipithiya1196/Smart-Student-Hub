@@ -1,117 +1,123 @@
 import React, { useState } from "react";
 import "../styles/CertificateVerificationTable.css";
 import { useData } from "../context/DataContext";
+import { useAuth } from "../context/AuthContext";
 import { FiEye, FiCheck, FiX } from "react-icons/fi";
 
-const INITIAL_CERT_QUEUE = [
-  {
-    id: 1,
-    student: "Alex Rivera",
-    studentId: "CS2022045",
-    certificate: "AWS Certified Solutions Architect",
-    organization: "Amazon Web Services (AWS)",
-    date: "2025-01-15",
-    status: "Pending"
-  },
-  {
-    id: 2,
-    student: "Priya Sharma",
-    studentId: "CS2022089",
-    certificate: "Google Summer of Code UI Contributor",
-    organization: "Google Open Source",
-    date: "2024-08-20",
-    status: "Pending"
-  },
-  {
-    id: 3,
-    student: "Rahul Patel",
-    studentId: "IT2023012",
-    certificate: "Smart India Hackathon 2025 Winner",
-    organization: "Ministry of Education & AICTE",
-    date: "2025-02-12",
-    status: "Pending"
-  }
-];
-
 function CertificateVerificationTable() {
-  const { certificates, showToast } = useData();
+  const { activities, verifyActivity, showToast } = useData();
+  const { user } = useAuth();
+  const [previewCert, setPreviewCert] = useState(null);
 
-  const [queue, setQueue] = useState(() => {
-    const saved = localStorage.getItem("ssh_cert_queue");
-    if (saved) {
-      try { return JSON.parse(saved); } catch {}
-    }
-    return INITIAL_CERT_QUEUE;
-  });
+  const reviewerName = user?.fullName || user?.name || "Dr. Robert Chen";
 
-  const handleVerify = (id, certName, studentName) => {
-    const updated = queue.map((c) => c.id === id ? { ...c, status: "Verified" } : c);
-    setQueue(updated);
-    localStorage.setItem("ssh_cert_queue", JSON.stringify(updated));
-    showToast(`Certificate "${certName}" verified for ${studentName}!`, "success");
-  };
-
-  const handleReject = (id, certName, studentName) => {
-    const reason = prompt("Enter Rejection Remarks (e.g. Invalid credential link):", "Credential link could not be validated.");
-    if (!reason) return;
-    const updated = queue.map((c) => c.id === id ? { ...c, status: "Rejected" } : c);
-    setQueue(updated);
-    localStorage.setItem("ssh_cert_queue", JSON.stringify(updated));
-    showToast(`Certificate "${certName}" rejected.`, "error");
-  };
+  // Derive certificate verification queue directly from submitted student activities with proofs
+  const certActivities = activities.filter(
+    (a) => a.certificateName || a.certificateUrl || a.category === "Certification"
+  );
 
   return (
-    <div className="verification-table">
-      <table>
-        <thead>
-          <tr>
-            <th>Student</th>
-            <th>Certificate Title</th>
-            <th>Issuing Organization</th>
-            <th>Date</th>
-            <th>Status</th>
-            <th>Action</th>
-          </tr>
-        </thead>
-        <tbody>
-          {queue.map((certificate) => (
-            <tr key={certificate.id}>
-              <td><strong>{certificate.student}</strong></td>
-              <td>{certificate.certificate}</td>
-              <td>{certificate.organization}</td>
-              <td>{certificate.date}</td>
-              <td>
-                <span className={`status ${(certificate.status || "Pending").toLowerCase()}`}>
-                  {certificate.status || "Pending"}
-                </span>
-              </td>
-              <td>
-                <div className="action-buttons">
-                  <button
-                    className="preview-btn"
-                    onClick={() => alert(`Previewing official credential: "${certificate.certificate}" issued by ${certificate.organization} for ${certificate.student}`)}
-                  >
-                    <FiEye /> Preview
-                  </button>
-                  <button
-                    className="verify-btn"
-                    onClick={() => handleVerify(certificate.id, certificate.certificate, certificate.student)}
-                  >
-                    <FiCheck /> Verify
-                  </button>
-                  <button
-                    className="reject-btn"
-                    onClick={() => handleReject(certificate.id, certificate.certificate, certificate.student)}
-                  >
-                    <FiX /> Reject
-                  </button>
-                </div>
-              </td>
+    <>
+      <div className="verification-table">
+        <table>
+          <thead>
+            <tr>
+              <th>Student</th>
+              <th>Certificate / Activity Title</th>
+              <th>Issuing Organization</th>
+              <th>Date</th>
+              <th>Status</th>
+              <th>Action</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+          </thead>
+          <tbody>
+            {certActivities.length === 0 ? (
+              <tr>
+                <td colSpan="6" style={{ textAlign: "center", padding: "28px", color: "#64748B" }}>
+                  No certificates pending verification.
+                </td>
+              </tr>
+            ) : (
+              certActivities.map((item) => (
+                <tr key={item.id || item._id}>
+                  <td><strong>{item.studentName || "Alex Rivera"}</strong></td>
+                  <td>{item.certificateName || item.title}</td>
+                  <td>{item.organization}</td>
+                  <td>{item.startDate || item.submittedDate || "2026"}</td>
+                  <td>
+                    <span className={`status ${(item.status || "Pending").toLowerCase()}`}>
+                      {item.status === "Approved" ? "Verified" : item.status || "Pending"}
+                    </span>
+                  </td>
+                  <td>
+                    <div className="action-buttons">
+                      <button
+                        type="button"
+                        className="preview-btn"
+                        onClick={() => {
+                          if (item.certificateUrl && item.certificateUrl.startsWith("/uploads/")) {
+                            window.open(`http://localhost:5000${item.certificateUrl}`, "_blank");
+                          } else {
+                            setPreviewCert(item);
+                          }
+                        }}
+                      >
+                        <FiEye /> Preview
+                      </button>
+                      {item.status !== "Approved" && (
+                        <button
+                          type="button"
+                          className="verify-btn"
+                          onClick={() =>
+                            verifyActivity(item.id || item._id, "Approved", "Certificate verified by faculty.", reviewerName)
+                          }
+                        >
+                          <FiCheck /> Verify
+                        </button>
+                      )}
+                      {item.status !== "Rejected" && (
+                        <button
+                          type="button"
+                          className="reject-btn"
+                          onClick={() => {
+                            const reason = window.prompt("Enter rejection remarks:", "Credential could not be verified.");
+                            if (reason && reason.trim()) {
+                              verifyActivity(item.id || item._id, "Rejected", reason.trim(), reviewerName);
+                            } else {
+                              showToast("Rejection cancelled (reason required).", "info");
+                            }
+                          }}
+                        >
+                          <FiX /> Reject
+                        </button>
+                      )}
+                    </div>
+                  </td>
+                </tr>
+              ))
+            )}
+          </tbody>
+        </table>
+      </div>
+
+      {previewCert && (
+        <div className="modal-overlay" onClick={() => setPreviewCert(null)}>
+          <div className="modal-box" onClick={(e) => e.stopPropagation()} style={{ maxWidth: "480px" }}>
+            <div className="modal-header">
+              <h2>Credential Preview</h2>
+              <button type="button" onClick={() => setPreviewCert(null)}>✖</button>
+            </div>
+            <div style={{ fontSize: "13px", color: "#334155", display: "grid", gap: "8px" }}>
+              <div><strong>Student:</strong> {previewCert.studentName}</div>
+              <div><strong>Title:</strong> {previewCert.title}</div>
+              <div><strong>File:</strong> {previewCert.certificateName || "Verified Document"}</div>
+              <div><strong>Issuer:</strong> {previewCert.organization}</div>
+              <div><strong>Description:</strong> {previewCert.description}</div>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
   );
 }
 

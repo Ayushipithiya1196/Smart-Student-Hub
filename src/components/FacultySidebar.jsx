@@ -14,8 +14,11 @@ import {
 } from "react-icons/fi";
 
 import { FaGraduationCap } from "react-icons/fa";
+import { useAuth } from "../context/AuthContext";
 
 function FacultySidebar() {
+  const navigate = useNavigate();
+  const { logout } = useAuth();
   return (
     <div className="sidebar">
 
@@ -119,7 +122,7 @@ function FacultySidebar() {
       </ul>
 
       <div className="logout">
-  <button onClick={() => navigate("/")}>
+  <button onClick={() => { logout(); navigate("/"); }}>
     <FiLogOut />
     Logout
   </button>

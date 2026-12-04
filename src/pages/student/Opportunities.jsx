@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import DashboardLayout from "../../layouts/DashboardLayout";
 import { useData } from "../../context/DataContext";
 import {
   Briefcase,
@@ -40,6 +41,7 @@ function StudentOpportunities() {
   };
 
   return (
+    <DashboardLayout>
     <div className="space-y-6">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -219,6 +221,7 @@ function StudentOpportunities() {
         </div>
       )}
     </div>
+    </DashboardLayout>
   );
 }
 

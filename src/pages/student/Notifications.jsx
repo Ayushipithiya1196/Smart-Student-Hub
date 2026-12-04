@@ -1,4 +1,5 @@
 import React from "react";
+import DashboardLayout from "../../layouts/DashboardLayout";
 import { useData } from "../../context/DataContext";
 import { useAuth } from "../../context/AuthContext";
 import {
@@ -20,6 +21,7 @@ function StudentNotifications() {
   const userNotifs = notifications.filter(n => n.userId === user?.id || n.userId === "usr-01");
 
   return (
+    <DashboardLayout>
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
@@ -103,6 +105,7 @@ function StudentNotifications() {
         )}
       </div>
     </div>
+    </DashboardLayout>
   );
 }
 

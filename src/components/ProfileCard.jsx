@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import "../styles/ProfileCard.css";
 import { useAuth } from "../context/AuthContext";
 import { useData } from "../context/DataContext";
@@ -6,8 +6,20 @@ import { FiEdit } from "react-icons/fi";
 import { FaUserGraduate } from "react-icons/fa";
 
 function ProfileCard() {
-  const { user } = useAuth();
-  const { activities, certificates } = useData();
+  const { user, updateProfile } = useAuth();
+  const { activities, certificates, showToast } = useData();
+  const [editOpen, setEditOpen] = useState(false);
+
+  const [form, setForm] = useState({
+    fullName: user?.fullName || user?.name || "",
+    phone: user?.phone || "",
+    address: user?.address || "",
+    bio: user?.bio || "",
+    skills: Array.isArray(user?.skills) ? user.skills.join(", ") : "",
+    github: user?.socialLinks?.github || "",
+    linkedin: user?.socialLinks?.linkedin || "",
+    portfolio: user?.socialLinks?.portfolio || "",
+  });
 
   const name = user?.fullName || user?.name || "Student User";
   const studentId = user?.studentId || user?.enrollmentNumber || "CS2022045";
@@ -15,58 +27,129 @@ function ProfileCard() {
 
   const totalCertificates = certificates.length;
   const totalActivities = activities.length;
+  const approvedCount = activities.filter((a) => a.status === "Approved").length;
+  const portfolioScore = Math.min(100, 65 + approvedCount * 6 + totalCertificates * 3);
+
+  const handleOpenEdit = () => {
+    setForm({
+      fullName: user?.fullName || user?.name || "",
+      phone: user?.phone || "",
+      address: user?.address || "",
+      bio: user?.bio || "",
+      skills: Array.isArray(user?.skills) ? user.skills.join(", ") : "",
+      github: user?.socialLinks?.github || "",
+      linkedin: user?.socialLinks?.linkedin || "",
+      portfolio: user?.socialLinks?.portfolio || "",
+    });
+    setEditOpen(true);
+  };
+
+  const handleSave = async (e) => {
+    e.preventDefault();
+    await updateProfile({
+      fullName: form.fullName,
+      phone: form.phone,
+      address: form.address,
+      bio: form.bio,
+      skills: form.skills.split(",").map((s) => s.trim()).filter(Boolean),
+      socialLinks: {
+        github: form.github,
+        linkedin: form.linkedin,
+        portfolio: form.portfolio,
+      },
+    });
+    showToast("Profile updated successfully!", "success");
+    setEditOpen(false);
+  };
 
   return (
-    <div className="profile-card">
-      <div className="profile-cover"></div>
+    <>
+      <div className="profile-card">
+        <div className="profile-cover"></div>
 
-      <div className="profile-avatar">
-        {user?.avatar ? (
-          <img
-            src={user.avatar}
-            alt={name}
-            style={{ width: "100%", height: "100%", borderRadius: "50%", objectFit: "cover" }}
-          />
-        ) : (
-          <FaUserGraduate />
-        )}
+        <div className="profile-avatar">
+          {user?.avatar ? (
+            <img
+              src={user.avatar}
+              alt={name}
+              style={{ width: "100%", height: "100%", borderRadius: "50%", objectFit: "cover" }}
+            />
+          ) : (
+            <FaUserGraduate />
+          )}
+        </div>
+
+        <h2>{name}</h2>
+        <p className="student-id">Student ID: {studentId}</p>
+        <span className="department">{department}</span>
+
+        <div className="profile-stats">
+          <div>
+            <h3>{totalCertificates}</h3>
+            <span>Certificates</span>
+          </div>
+          <div>
+            <h3>{totalActivities}</h3>
+            <span>Activities</span>
+          </div>
+          <div>
+            <h3>{portfolioScore}%</h3>
+            <span>Portfolio</span>
+          </div>
+        </div>
+
+        <button className="edit-btn" onClick={handleOpenEdit}>
+          <FiEdit />
+          Edit Profile
+        </button>
       </div>
 
-      <h2>{name}</h2>
-
-      <p className="student-id">
-        Student ID: {studentId}
-      </p>
-
-      <span className="department">
-        {department}
-      </span>
-
-      <div className="profile-stats">
-        <div>
-          <h3>{totalCertificates}</h3>
-          <span>Certificates</span>
+      {editOpen && (
+        <div className="modal-overlay" onClick={() => setEditOpen(false)}>
+          <div className="modal-box" onClick={(e) => e.stopPropagation()} style={{ maxHeight: "90vh", overflowY: "auto" }}>
+            <div className="modal-header">
+              <h2>Edit Student Profile</h2>
+              <button type="button" onClick={() => setEditOpen(false)}>✖</button>
+            </div>
+            <form onSubmit={handleSave}>
+              <div className="form-group">
+                <label>Full Name</label>
+                <input type="text" value={form.fullName} onChange={(e) => setForm({ ...form, fullName: e.target.value })} required />
+              </div>
+              <div className="form-group">
+                <label>Phone</label>
+                <input type="text" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
+              </div>
+              <div className="form-group">
+                <label>Address</label>
+                <input type="text" value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} />
+              </div>
+              <div className="form-group">
+                <label>Skills (comma separated)</label>
+                <input type="text" value={form.skills} onChange={(e) => setForm({ ...form, skills: e.target.value })} />
+              </div>
+              <div className="form-group">
+                <label>Bio</label>
+                <textarea rows="2" value={form.bio} onChange={(e) => setForm({ ...form, bio: e.target.value })} />
+              </div>
+              <div className="form-group">
+                <label>GitHub URL</label>
+                <input type="url" placeholder="https://github.com/..." value={form.github} onChange={(e) => setForm({ ...form, github: e.target.value })} />
+              </div>
+              <div className="form-group">
+                <label>LinkedIn URL</label>
+                <input type="url" placeholder="https://linkedin.com/in/..." value={form.linkedin} onChange={(e) => setForm({ ...form, linkedin: e.target.value })} />
+              </div>
+              <div className="form-group">
+                <label>Personal Portfolio URL</label>
+                <input type="url" placeholder="https://..." value={form.portfolio} onChange={(e) => setForm({ ...form, portfolio: e.target.value })} />
+              </div>
+              <button type="submit" className="submit-btn">Save Profile Changes</button>
+            </form>
+          </div>
         </div>
-
-        <div>
-          <h3>{totalActivities}</h3>
-          <span>Activities</span>
-        </div>
-
-        <div>
-          <h3>94%</h3>
-          <span>Portfolio</span>
-        </div>
-      </div>
-
-      <button
-        className="edit-btn"
-        onClick={() => alert(`Profile management for ${name} (${studentId})`)}
-      >
-        <FiEdit />
-        Edit Profile
-      </button>
-    </div>
+      )}
+    </>
   );
 }
 

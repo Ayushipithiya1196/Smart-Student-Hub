@@ -1,7 +1,6 @@
 import React from "react";
 import "../styles/PersonalInfo.css";
 import { useAuth } from "../context/AuthContext";
-
 import {
   FiMail,
   FiPhone,
@@ -16,7 +15,9 @@ function PersonalInfo() {
 
   const email = user?.email || "student@demo.com";
   const phone = user?.phone || "+91 98765 43210";
-  const address = user?.address || "Gujarat, India";
+  const address = user?.address || "Ahmedabad, Gujarat, India";
+  const dob = user?.dateOfBirth || "15 Aug 2003";
+  const bloodGroup = user?.bloodGroup || "O+";
 
   return (
     <div className="info-card">
@@ -43,7 +44,7 @@ function PersonalInfo() {
           <FiCalendar className="info-icon" />
           <div>
             <span>Date of Birth</span>
-            <p>15 Aug 2003</p>
+            <p>{dob}</p>
           </div>
         </div>
 
@@ -51,7 +52,7 @@ function PersonalInfo() {
           <FiUsers className="info-icon" />
           <div>
             <span>Academic Status</span>
-            <p>Active Scholar</p>
+            <p>{user?.status || "Active Scholar"}</p>
           </div>
         </div>
 
@@ -59,7 +60,7 @@ function PersonalInfo() {
           <FiHeart className="info-icon" />
           <div>
             <span>Blood Group</span>
-            <p>O+</p>
+            <p>{bloodGroup}</p>
           </div>
         </div>
 

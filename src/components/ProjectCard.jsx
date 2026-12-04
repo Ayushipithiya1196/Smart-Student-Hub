@@ -1,67 +1,56 @@
 import React from "react";
 import "../styles/ProjectCard.css";
-
-import {
-  FiGithub,
-  FiExternalLink
-} from "react-icons/fi";
+import { useAuth } from "../context/AuthContext";
+import { FiGithub, FiExternalLink } from "react-icons/fi";
 
 function ProjectCard() {
+  const { user } = useAuth();
+  const projects =
+    user?.projects && user.projects.length > 0
+      ? user.projects
+      : [
+          {
+            title: "Smart Student Hub",
+            description: "Centralized student achievement management & faculty verification platform built with React & Node.js.",
+            githubUrl: "https://github.com/",
+            liveUrl: "/portfolio",
+          },
+          {
+            title: "Academic Credit & NAAC Analytics Engine",
+            description: "Automated co-curricular credit tracking and institutional accreditation reporting module.",
+            githubUrl: "https://github.com/",
+            liveUrl: "",
+          },
+        ];
+
   return (
     <div className="project-card">
+      <h2>💻 Featured Projects</h2>
 
-      <h2>💻 My Projects</h2>
-
-      <div className="project-item">
-
-        <h3>Smart Student Hub</h3>
-
-        <p>
-          Centralized student achievement management
-          platform developed using React.js.
-        </p>
-
-        <div className="project-links">
-
-          <button>
-            <FiGithub />
-            GitHub
-          </button>
-
-          <button>
-            <FiExternalLink />
-            Live Demo
-          </button>
-
+      {projects.map((proj, idx) => (
+        <div className="project-item" key={idx}>
+          <h3>{proj.title}</h3>
+          <p>{proj.description}</p>
+          <div className="project-links">
+            {proj.githubUrl && (
+              <a href={proj.githubUrl} target="_blank" rel="noreferrer" style={{ textDecoration: "none" }}>
+                <button type="button">
+                  <FiGithub />
+                  GitHub
+                </button>
+              </a>
+            )}
+            {proj.liveUrl && (
+              <a href={proj.liveUrl} target="_blank" rel="noreferrer" style={{ textDecoration: "none" }}>
+                <button type="button">
+                  <FiExternalLink />
+                  Live Demo
+                </button>
+              </a>
+            )}
+          </div>
         </div>
-
-      </div>
-
-      <div className="project-item">
-
-        <h3>Leave Management System</h3>
-
-        <p>
-          HR leave management application using
-          Microsoft Copilot Studio and Power Automate.
-        </p>
-
-        <div className="project-links">
-
-          <button>
-            <FiGithub />
-            GitHub
-          </button>
-
-          <button>
-            <FiExternalLink />
-            Demo
-          </button>
-
-        </div>
-
-      </div>
-
+      ))}
     </div>
   );
 }

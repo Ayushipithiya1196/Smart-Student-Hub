@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import { generateEmbedding } from '../utils/vectorUtils.js';
 
 const opportunitySchema = new mongoose.Schema(
   {
@@ -44,11 +45,31 @@ const opportunitySchema = new mongoose.Schema(
       type: Boolean,
       default: true,
     },
+    embedding: {
+      type: [Number],
+      default: [],
+      select: false,
+    },
   },
   {
     timestamps: true,
   }
 );
+
+opportunitySchema.pre('save', async function (next) {
+  if (
+    this.isNew ||
+    this.isModified('title') ||
+    this.isModified('description') ||
+    this.isModified('category') ||
+    this.isModified('eligibility') ||
+    !this.embedding?.length
+  ) {
+    const text = `${this.title || ''} ${this.category || ''} ${this.organization || ''} ${this.location || ''} ${this.eligibility || ''} ${this.description || ''}`;
+    this.embedding = await generateEmbedding(text);
+  }
+  next();
+});
 
 const Opportunity = mongoose.model('Opportunity', opportunitySchema);
 export default Opportunity;

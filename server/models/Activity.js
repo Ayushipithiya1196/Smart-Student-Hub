@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import { generateEmbedding } from '../utils/vectorUtils.js';
 
 const activitySchema = new mongoose.Schema(
   {
@@ -76,6 +77,20 @@ const activitySchema = new mongoose.Schema(
       enum: ['Individual', 'Team Lead', 'Team Member', 'Organizer'],
       default: 'Individual',
     },
+    credits: {
+      type: Number,
+      default: 2,
+      min: 0,
+      max: 20,
+    },
+    semester: {
+      type: String,
+      default: '7th',
+    },
+    academicYear: {
+      type: String,
+      default: '2026 - 2027',
+    },
     certificateUrl: {
       type: String,
       default: '',
@@ -114,11 +129,31 @@ const activitySchema = new mongoose.Schema(
       type: String,
       default: '',
     },
+    embedding: {
+      type: [Number],
+      default: [],
+      select: false,
+    },
   },
   {
     timestamps: true,
   }
 );
+
+activitySchema.pre('save', async function (next) {
+  if (
+    this.isNew ||
+    this.isModified('title') ||
+    this.isModified('description') ||
+    this.isModified('category') ||
+    this.isModified('skills') ||
+    !this.embedding?.length
+  ) {
+    const text = `${this.title || ''} ${this.category || ''} ${this.organization || ''} ${this.achievementLevel || ''} ${(this.skills || []).join(' ')} ${this.description || ''}`;
+    this.embedding = await generateEmbedding(text);
+  }
+  next();
+});
 
 const Activity = mongoose.model('Activity', activitySchema);
 export default Activity;
